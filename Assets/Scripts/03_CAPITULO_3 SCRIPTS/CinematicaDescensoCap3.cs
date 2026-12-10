@@ -151,7 +151,9 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
 
         // 2. Saludo del Guía -> Continuar -> el jugador responde
-        yield return HablaGuia(fraseSaludo, true);
+        // Sin saludo aquí (la transición se veía rara): solo hablar e idle.
+        // El saludo se usará cuando la cámara muestre al Guía de frente, como en los otros capítulos.
+        yield return HablaGuia(fraseSaludo);
         yield return EsperarContinuar();
         // El explorador todavía no habla: la frase la dice el Guía.
         yield return HablaGuia(fraseJugador);
