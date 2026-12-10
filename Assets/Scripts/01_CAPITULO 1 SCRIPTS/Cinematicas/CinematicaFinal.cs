@@ -416,6 +416,9 @@ public class CinematicaFinal : MonoBehaviour
         while (musicaEnCurso != null && musicaEnCurso.isPlaying)
             yield return null;
 
+        // Capítulo 1 terminado: "Explorar" llevará directo al capítulo 2.
+        Nucleo.Progreso.CompletarCapitulo(1);
+
         SceneManager.LoadScene("07_Capitulo_2");
     }
 }

@@ -82,8 +82,9 @@ public class IntroJugador : MonoBehaviour
         if (uiDialogos != null)
             uiDialogos.SetActive(false);
 
-        // Modo testing: saltar intro
-        if (saltarIntro)
+        // Saltar intro: modo testing, o si el jugador ya vio la cinemática
+        // (cerró el juego antes de terminar Retirada y volvió a entrar).
+        if (saltarIntro || PlayerPrefs.GetInt(Nucleo.Progreso.ClaveIntroCap1, 0) == 1)
         {
             camaraCinematica.SetActive(false);
             camaraJugador.SetActive(true);
@@ -141,6 +142,10 @@ public class IntroJugador : MonoBehaviour
         // Mostrar diálogos al terminar la intro
         if (uiDialogos != null)
             uiDialogos.SetActive(true);
+
+        // La cinemática ya se vio: no repetirla si el jugador vuelve a entrar.
+        PlayerPrefs.SetInt(Nucleo.Progreso.ClaveIntroCap1, 1);
+        PlayerPrefs.Save();
     }
 
     IEnumerator FadeDesdeBlanco()

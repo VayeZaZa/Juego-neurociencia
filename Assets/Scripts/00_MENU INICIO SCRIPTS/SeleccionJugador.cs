@@ -32,6 +32,17 @@ public class SeleccionJugador : MonoBehaviour
     public void Continuar()
     {
         string nombre = inputNombre.text.Trim();
+
+        // No dejar avanzar sin nombre (si no, el Guía diría "¡Hola, !").
+        if (string.IsNullOrEmpty(nombre))
+        {
+            Debug.Log("Escribe un nombre para continuar");
+            return;
+        }
+
+        // Jugador nuevo: empieza sin el progreso de partidas anteriores.
+        Nucleo.Progreso.ReiniciarProgreso();
+
         PlayerPrefs.SetString("NombreJugador", nombre);
         Debug.Log("Nombre guardado: " + nombre);
         panelNombre.SetActive(false);

@@ -88,8 +88,8 @@ public class EntradaClinico : MonoBehaviour
             return;
         }
 
-        // Modo Testing
-        if (saltarIntro)
+        // Modo Testing, o cinemática ya vista (IntroJugador coloca al Guía en su punto de diálogo)
+        if (saltarIntro || PlayerPrefs.GetInt(Nucleo.Progreso.ClaveIntroCap1, 0) == 1)
         {
             animator.CrossFade("Fishing Idle", 0.2f);
             return;

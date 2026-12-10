@@ -300,8 +300,8 @@ public class DialogoEcoCambio : MonoBehaviour
 
         yield return new WaitForSeconds(0.2f);
 
-        PlayerPrefs.SetInt("EstadoEcoCambio", 1);
-        PlayerPrefs.Save();
+        // EstadoEcoCambio se guarda al TERMINAR el minijuego (Game Manager Eco.cs),
+        // no al entrar: si el jugador cierra a mitad, no debe contar como hecho.
 
         SceneManager.LoadScene("04_MinijuegoEcoCambio");
     }

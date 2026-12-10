@@ -364,7 +364,8 @@ public class DialogoRetirada : MonoBehaviour
         }
 
         GuardarPoseDelGuia();
-        PlayerPrefs.SetInt("EstadoRetirada", 1);
+        // EstadoRetirada se guarda al TERMINAR el minijuego (Game Manager.cs),
+        // no al entrar: si el jugador cierra a mitad, no debe contar como hecho.
         PlayerPrefs.Save();
 
         yield return new WaitForSeconds(0.3f);

@@ -662,7 +662,7 @@ namespace Capitulo2
                 if (animCaminataSegura != animCorrerHerido)
                     animJugadorActivo.CrossFade(animCaminataSegura, 0.2f);
                 animJugadorActivo.speed = velocidadAnimCaminataSegura;
-            }
+        }
 
             if (!seguirJugadorLateral && puntoCamaraFinal != null)
             {
