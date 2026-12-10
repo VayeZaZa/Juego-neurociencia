@@ -56,7 +56,9 @@ namespace Nucleo
                 "Checkpoint", "Cap1_Retirada_PoseGuia_v1",
                 // Capítulo 2
                 "Cap2_EstacionSeleccionada", "Cap2_CompletadoTotal", "Cap2_LenteObtenido",
-                "Cap2_RecuerdoDolor", "Cap2_ReflexionEstacion4"
+                "Cap2_RecuerdoDolor", "Cap2_ReflexionEstacion4",
+                // Capítulo 3
+                "Cap3_IntroVista"
             };
             foreach (string clave in claves) PlayerPrefs.DeleteKey(clave);
 
