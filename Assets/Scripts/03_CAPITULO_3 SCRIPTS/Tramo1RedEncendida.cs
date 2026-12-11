@@ -526,10 +526,12 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (botonContinuar != null) botonContinuar.gameObject.SetActive(false);
         if (textoNombre != null) textoNombre.text = nombre;
         // {o} = "a" si el avatar es mujer, "o" si es hombre (ej: "sentad{o}")
-        string texto = frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o");
+        string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o"));
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
-        for (int i = 1; i <= texto.Length; i++)
+        textoDialogo.ForceMeshUpdate();
+        int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
+        for (int i = 1; i <= total; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);

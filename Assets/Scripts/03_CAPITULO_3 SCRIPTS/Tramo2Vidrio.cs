@@ -44,7 +44,7 @@ public class Tramo2Vidrio : MonoBehaviour
     public string etiquetaJugador = "TÚ";
     public Color colorEtiquetaJugador = new Color(1f, 0.87f, 0.52f);
     [Tooltip("Corrimiento del texto \"TÚ\" dentro de la casilla del nombre (x derecha, y arriba).")]
-    public Vector2 offsetEtiquetaJugador = new Vector2(8f, -6f);
+    public Vector2 offsetEtiquetaJugador = new Vector2(18f, 2f);
     public string animIdleJugador = "Happy Idle";
     public string animIdleGuia = "Fishing Idle";
     public string animCaminar = "Walking";
@@ -158,7 +158,9 @@ public class Tramo2Vidrio : MonoBehaviour
     [TextArea] public string fraseSacar = "Mantén presionado el vidrio y arrástralo hacia arriba.";
     [TextArea] public string fraseReposo = "Quitar el vidrio permite que la actividad vuelva poco a poco al reposo.";
     [TextArea] public string fraseAgudo = "Esto es dolor agudo: hay una causa presente.";
-    [TextArea] public string fraseCapitulo4 = "¿Y si el vidrio ya no estuviera y la alarma siguiera sonando? Esa es la pregunta del capítulo 4.";
+    [Tooltip("La pregunta que queda abierta al cerrar el tramo (el Tramo 3 empieza a responderla con el umbral).")]
+    [TextArea] public string fraseCapitulo4 = "Pero… ¿y si el vidrio ya no estuviera y la alarma siguiera sonando?";
+    [TextArea] public string fraseReflexion = "Te dejo esta pregunta para que la pienses.";
 
     [Header("Tiempos")]
     public float duracionFundido = 1f;
@@ -361,10 +363,16 @@ public class Tramo2Vidrio : MonoBehaviour
         yield return EsperarContinuar();
         yield return HablaGuia(fraseCapitulo4);
         yield return EsperarContinuar();
+        if (!string.IsNullOrEmpty(fraseReflexion))
+        {
+            yield return HablaGuia(fraseReflexion);
+            yield return EsperarContinuar();
+        }
         if (ocultarGuia && guia != null) guia.gameObject.SetActive(guiaVisible);
         OcultarDialogo();
         yield return Fundir(barraAlarma, 1f, 0f, 0.6f);
         if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
+        activo = false;   // deja de pintar el fondo y la niebla: el siguiente tramo pone los suyos
 
         Progreso.Marcar(ClaveCompletado);
         alTerminar?.Invoke();
@@ -856,10 +864,12 @@ public class Tramo2Vidrio : MonoBehaviour
             textoNombre.horizontalAlignment = alineacionEtiquetaGuia;   // "TÚ" en la casilla igual que "GUÍA"
             textoNombre.rectTransform.anchoredPosition = posEtiquetaGuia + (esJugador ? offsetEtiquetaJugador : Vector2.zero);
         }
-        string texto = frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o");
+        string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o"));
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
-        for (int i = 1; i <= texto.Length; i++)
+        textoDialogo.ForceMeshUpdate();
+        int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
+        for (int i = 1; i <= total; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);

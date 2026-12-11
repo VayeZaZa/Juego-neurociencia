@@ -301,10 +301,12 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         panelDialogo.SetActive(true);
         if (botonContinuar != null) botonContinuar.gameObject.SetActive(false);
         if (textoNombre != null) textoNombre.text = nombre;
-        string texto = frase.Replace("{nombre}", Progreso.NombreJugador);
+        string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador));
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
-        for (int i = 1; i <= texto.Length; i++)
+        textoDialogo.ForceMeshUpdate();
+        int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
+        for (int i = 1; i <= total; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
