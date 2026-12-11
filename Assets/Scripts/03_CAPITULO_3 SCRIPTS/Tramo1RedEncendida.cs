@@ -196,6 +196,9 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (escenario != null) escenario.SetActive(true);
         AplicarFondo();
         ColocarPersonajes();
+        // "Excited" trae giro propio: sin esto el jugador se va girando con cada celebración
+        bool raizOriginal = animJugador != null && animJugador.applyRootMotion;
+        if (animJugador != null) animJugador.applyRootMotion = false;
         if (camara != null && puntoCamara != null)
         {
             camara.gameObject.SetActive(true);
@@ -254,6 +257,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (animGuia != null && TieneParametro(animGuia, "Aplaudir")) animGuia.SetBool("Aplaudir", false);
         if (animJugador != null && animJugador.isActiveAndEnabled) animJugador.CrossFade(animIdleJugador, 0.4f);
 
+        if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
         Progreso.Marcar(ClaveCompletado);
         alTerminar?.Invoke();
     }
