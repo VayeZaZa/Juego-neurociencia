@@ -88,6 +88,8 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     public float duracionBajada = 7f;
     public float duracionGiro = 4f;
     public float tiempoTitulo = 3f;
+    [Tooltip("En qué parte de la bajada aparece el título (0 = al empezar, 1 = al llegar)")]
+    [Range(0f, 1f)] public float inicioTituloEnBajada = 0.65f;
     public float velocidadEscritura = 0.035f;
 
     [Header("Al terminar (ej: empezar el Tramo 1)")]
@@ -181,10 +183,18 @@ public class CinematicaDescensoCap3 : MonoBehaviour
             }
         }
         float t = 0f;
+        bool tituloLanzado = false;
+        tituloTerminado = false;
         while (t < duracionBajada)
         {
             t += Time.deltaTime;
             float lineal = Mathf.Clamp01(t / duracionBajada);
+            // El título aparece mientras bajan, justo antes de llegar (más ágil y con movimiento)
+            if (!tituloLanzado && lineal >= inicioTituloEnBajada)
+            {
+                tituloLanzado = true;
+                StartCoroutine(TituloEnParalelo());
+            }
             float k = Mathf.SmoothStep(0f, 1f, lineal);
             plataforma.position = Vector3.Lerp(puntoArriba.position, puntoAbajo.position, k);
             AplicarAmbiente(k);
@@ -211,8 +221,9 @@ public class CinematicaDescensoCap3 : MonoBehaviour
             yield return null;
         }
 
-        // 5. Título y frase final
-        yield return MostrarTitulo();
+        // 5. Frase final (el título ya salió durante la bajada; si aún se ve, se espera a que se vaya)
+        if (!tituloLanzado) StartCoroutine(TituloEnParalelo());
+        while (!tituloTerminado) yield return null;
         yield return HablaGuia(fraseFinal);
         yield return EsperarContinuar();
 
@@ -435,6 +446,14 @@ public class CinematicaDescensoCap3 : MonoBehaviour
             RenderSettings.fogDensity = Mathf.Lerp(neblinaArriba, neblinaAbajo, k);
         }
         if (luzPrincipal != null) luzPrincipal.intensity = Mathf.Lerp(intensidadArriba, intensidadAbajo, k);
+    }
+
+    bool tituloTerminado;
+
+    IEnumerator TituloEnParalelo()
+    {
+        yield return MostrarTitulo();
+        tituloTerminado = true;
     }
 
     IEnumerator MostrarTitulo()

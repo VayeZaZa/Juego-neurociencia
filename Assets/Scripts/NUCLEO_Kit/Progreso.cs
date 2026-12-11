@@ -58,7 +58,7 @@ namespace Nucleo
                 "Cap2_EstacionSeleccionada", "Cap2_CompletadoTotal", "Cap2_LenteObtenido",
                 "Cap2_RecuerdoDolor", "Cap2_ReflexionEstacion4",
                 // Capítulo 3
-                "Cap3_IntroVista"
+                "Cap3_IntroVista", "Cap3_Prediccion", "Cap3_Tramo1_Completado"
             };
             foreach (string clave in claves) PlayerPrefs.DeleteKey(clave);
 
