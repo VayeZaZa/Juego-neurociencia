@@ -326,7 +326,7 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;
         if (checkContinuar != null) checkContinuar.SetActive(true);
-        yield return Rebote(botonContinuar.transform, 0.3f);
+        yield return PopBoton((RectTransform)botonContinuar.transform, 0.3f);
         yield return new WaitForSeconds(0.35f);
         botonContinuar.gameObject.SetActive(false);
         if (imagen != null) imagen.sprite = original;
@@ -348,6 +348,28 @@ public class CinematicaDescensoCap3 : MonoBehaviour
             yield return null;
         }
         t.localScale = Vector3.one;
+    }
+
+    /// <summary>
+    /// Pop del botón Continuar: crece poquito y hacia arriba, sin que el borde de abajo baje
+    /// (así no se asoma el fondo del panel por debajo).
+    /// </summary>
+    public static IEnumerator PopBoton(RectTransform rt, float duracion)
+    {
+        Vector2 inicio = rt.anchoredPosition;
+        float alto = rt.rect.height;
+        float x = 0f;
+        while (x < duracion)
+        {
+            x += Time.deltaTime;
+            float ola = Mathf.Sin(Mathf.Clamp01(x / duracion) * Mathf.PI);
+            float escala = 1f + 0.05f * ola;
+            rt.localScale = Vector3.one * escala;
+            rt.anchoredPosition = inicio + Vector2.up * ((escala - 1f) * alto * 0.5f + 4f * ola);
+            yield return null;
+        }
+        rt.localScale = Vector3.one;
+        rt.anchoredPosition = inicio;
     }
 
     void OcultarDialogo()

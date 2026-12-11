@@ -34,6 +34,8 @@ public class Tramo1RedEncendida : MonoBehaviour
         public Image icono;
         [TextArea] public string frase;
         [HideInInspector] public bool tocada;
+        [NonSerialized] public float radioHalo;
+        [NonSerialized] public float extraActual = 1f;
     }
 
     [Header("Personajes")]
@@ -44,8 +46,10 @@ public class Tramo1RedEncendida : MonoBehaviour
     [Tooltip("Dónde quedan los personajes (el jugador a la izquierda del punto y el Guía a la derecha)")]
     public Transform puntoPersonajes;
     public Vector3 separacionPersonajes = new Vector3(2f, 0f, 0f);
-    [Tooltip("Hacia dónde miran los personajes (normalmente la figura)")]
+    [Tooltip("Hacia dónde mira el Guía (entre la cámara y la figura: queda de 3/4)")]
     public Transform mirarHacia;
+    [Tooltip("Hacia dónde mira el jugador (normalmente la figura). Si está vacío usa 'Mirar Hacia'.")]
+    public Transform mirarJugadorHacia;
     public string animIdleJugador = "Happy Idle";
     public string animIdleGuia = "Fishing Idle";
 
@@ -54,6 +58,9 @@ public class Tramo1RedEncendida : MonoBehaviour
     [Header("Escenario")]
     [Tooltip("Figura y decorado del tramo: se ocultan hasta que empieza (para que no se vean durante la bajada)")]
     public GameObject escenario;
+    [Tooltip("Color de fondo y neblina del tramo (más oscuro para que resalte el cuerpo)")]
+    public Color colorFondo = new Color(0.06f, 0.08f, 0.18f);
+    public float neblina = 0.016f;
 
     [Header("Cámara")]
     public Camera camara;
@@ -99,10 +106,10 @@ public class Tramo1RedEncendida : MonoBehaviour
     [Tooltip("Aviso grande del final")]
     public CanvasGroup avisoMapa;
 
-    [Header("Frases ({nombre} = nombre del jugador)")]
+    [Header("Frases ({nombre} = nombre del jugador, {o} = o/a según el avatar)")]
     [TextArea] public string fraseInicio = "Mira, este es tu cuerpo por dentro. Antes de explorar, quiero saber qué piensas.";
     [TextArea] public string preguntaPrediccion = "¿Cuándo crees que trabajan tus nervios?";
-    public string respuestaA = "Mis nervios trabajan todo el tiempo, aunque no duela.";
+    public string respuestaA = "Trabajan todo el tiempo, aunque no duela.";
     public string respuestaB = "Solo trabajan cuando algo me duele.";
     [TextArea] public string fraseExplorar = "Toca el pie, la mano y la espalda para ver qué pasa.";
     [TextArea] public string compararA = "¡Así es! Tus nervios vigilan mucho más de lo que llega a doler.";
@@ -187,6 +194,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         // 1. Fundido a la figura del cuerpo
         yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
         if (escenario != null) escenario.SetActive(true);
+        AplicarFondo();
         ColocarPersonajes();
         if (camara != null && puntoCamara != null)
         {
@@ -285,16 +293,17 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (camara == null) return;
         Quaternion haciaCamara = camara.transform.rotation;
 
-        // Halos que "respiran" en las partes que faltan (más grandes con el mouse encima)
-        float respirar = 1f + 0.15f * Mathf.Sin(Time.time * 3f);
+        // Halos que "respiran" suave en las partes que faltan (crecen con transición si el mouse está encima)
+        float ola = Mathf.Sin(Time.time * 2.4f);
+        float respirar = 1f + 0.08f * ola;
         foreach (var p in partes)
         {
             if (p.halo == null || !p.halo.gameObject.activeSelf) continue;
-            float extra = p == parteBajoMouse ? 1.25f : 1f;
+            p.extraActual = Mathf.MoveTowards(p.extraActual, p == parteBajoMouse ? 1.2f : 1f, Time.deltaTime * 1.5f);
             p.halo.transform.rotation = haciaCamara;
-            p.halo.transform.localScale = Vector3.one * respirar * extra;
+            p.halo.transform.localScale = Vector3.one * respirar * p.extraActual;
             Color c = colorHalo;
-            c.a = colorHalo.a * (0.65f + 0.35f * Mathf.Sin(Time.time * 3f)) * (extra > 1f ? 1.2f : 1f);
+            c.a = colorHalo.a * (0.8f + 0.2f * ola);
             p.halo.color = c;
         }
 
@@ -303,10 +312,12 @@ public class Tramo1RedEncendida : MonoBehaviour
         {
             var objetivo = SiguienteParte();
             if (objetivo == null || objetivo.zonaToque == null) { manito.gameObject.SetActive(false); return; }
-            Vector3 centro = objetivo.zonaToque.bounds.center;
-            float rebote = Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.5f;
-            manito.transform.position = centro + Vector3.up * (alturaManito + rebote) - camara.transform.forward * 1.5f;
+            // La punta del dedo queda justo encima del halo, recta en pantalla (usa el "arriba" de la cámara)
+            Vector3 centro = objetivo.halo != null ? objetivo.halo.transform.position : objetivo.zonaToque.bounds.center;
+            float radio = objetivo.radioHalo > 0f ? objetivo.radioHalo : alturaManito;   // medida fija: no salta con el halo
+            float rebote = (0.5f + 0.5f * Mathf.Sin(Time.time * 3f)) * radio * 0.25f;    // sube y baja suave
             manito.transform.rotation = haciaCamara;
+            manito.transform.position = centro + camara.transform.up * (radio * 0.5f + rebote) - camara.transform.forward * 0.3f;
         }
     }
 
@@ -326,7 +337,14 @@ public class Tramo1RedEncendida : MonoBehaviour
     void PrepararParte(ParteCuerpo p)
     {
         p.tocada = false;
-        if (p.halo != null) p.halo.gameObject.SetActive(false);
+        p.extraActual = 1f;
+        if (p.halo != null)
+        {
+            // Radio del halo en su tamaño normal (se mide una vez, antes de que empiece a respirar)
+            p.halo.transform.localScale = Vector3.one;
+            p.radioHalo = p.halo.sprite != null ? p.halo.sprite.bounds.extents.y * p.halo.transform.lossyScale.y : 0f;
+            p.halo.gameObject.SetActive(false);
+        }
         if (p.pulsos != null) p.pulsos.enabled = false;
         if (p.icono != null) p.icono.color = colorIconoApagado;
     }
@@ -414,7 +432,28 @@ public class Tramo1RedEncendida : MonoBehaviour
     void MostrarTarjeta()
     {
         if (textoTarjeta != null) textoTarjeta.text = "Tu idea:\n" + (opcionElegida == 0 ? respuestaA : respuestaB);
-        if (tarjetaPrediccion != null) StartCoroutine(Fundir(tarjetaPrediccion, 0f, 1f, 0.6f));
+        if (tarjetaPrediccion != null)
+        {
+            StartCoroutine(Fundir(tarjetaPrediccion, 0f, 1f, 0.7f));
+            StartCoroutine(PopSuave(tarjetaPrediccion.transform, 0.9f));
+        }
+    }
+
+    /// <summary>Aparece creciendo despacito desde un poco más pequeño, con un leve pasarse y asentarse.</summary>
+    static IEnumerator PopSuave(Transform t, float duracion)
+    {
+        float x = 0f;
+        while (x < duracion)
+        {
+            x += Time.deltaTime;
+            float k = Mathf.Clamp01(x / duracion);
+            // ease-out suave con un pequeño "pasarse" (máx ~3 %)
+            float c = 1.2f;
+            float e = 1f + (c + 1f) * Mathf.Pow(k - 1f, 3f) + c * Mathf.Pow(k - 1f, 2f);
+            t.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, e);
+            yield return null;
+        }
+        t.localScale = Vector3.one;
     }
 
     IEnumerator MostrarAviso()
@@ -426,6 +465,19 @@ public class Tramo1RedEncendida : MonoBehaviour
         yield return Fundir(avisoMapa, 1f, 0f, 0.6f);
     }
 
+    void AplicarFondo()
+    {
+        if (camara != null)
+        {
+            camara.clearFlags = CameraClearFlags.SolidColor;
+            camara.backgroundColor = colorFondo;
+        }
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = colorFondo;
+        RenderSettings.fogDensity = neblina;
+    }
+
     // ---------------------------------------------------------------- personajes
 
     void ColocarPersonajes()
@@ -433,16 +485,16 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (puntoPersonajes == null) return;
         Vector3 centro = puntoPersonajes.position;
         Vector3 lado = puntoPersonajes.rotation * separacionPersonajes;
-        if (jugador != null) { jugador.transform.position = centro - lado; MirarA(jugador.transform); }
-        if (guia != null) { guia.position = centro + lado; MirarA(guia); }
+        if (jugador != null) { jugador.transform.position = centro - lado; MirarA(jugador.transform, mirarJugadorHacia != null ? mirarJugadorHacia : mirarHacia); }
+        if (guia != null) { guia.position = centro + lado; MirarA(guia, mirarHacia); }
         ReproducirYa(animJugador, animIdleJugador);
         ReproducirYa(animGuia, animIdleGuia);
     }
 
-    void MirarA(Transform t)
+    void MirarA(Transform t, Transform objetivo)
     {
-        if (mirarHacia == null) { t.rotation = puntoPersonajes.rotation; return; }
-        Vector3 dir = mirarHacia.position - t.position;
+        if (objetivo == null) { t.rotation = puntoPersonajes.rotation; return; }
+        Vector3 dir = objetivo.position - t.position;
         dir.y = 0f;
         if (dir.sqrMagnitude > 0.001f) t.rotation = Quaternion.LookRotation(dir);
     }
@@ -469,7 +521,8 @@ public class Tramo1RedEncendida : MonoBehaviour
         panelDialogo.SetActive(true);
         if (botonContinuar != null) botonContinuar.gameObject.SetActive(false);
         if (textoNombre != null) textoNombre.text = nombre;
-        string texto = frase.Replace("{nombre}", Progreso.NombreJugador);
+        // {o} = "a" si el avatar es mujer, "o" si es hombre (ej: "sentad{o}")
+        string texto = frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o");
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
         for (int i = 1; i <= texto.Length; i++)
@@ -489,7 +542,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;
-        yield return Rebote(botonContinuar.transform, 0.3f);
+        yield return CinematicaDescensoCap3.PopBoton((RectTransform)botonContinuar.transform, 0.3f);
         yield return new WaitForSeconds(0.35f);
         botonContinuar.gameObject.SetActive(false);
         if (imagen != null) imagen.sprite = original;
@@ -526,7 +579,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         {
             x += Time.deltaTime;
             float k = x / duracion;
-            float escala = k < 0.5f ? Mathf.Lerp(1f, 1.18f, k * 2f) : Mathf.Lerp(1.18f, 1f, (k - 0.5f) * 2f);
+            float escala = 1f + 0.08f * Mathf.Sin(k * Mathf.PI);   // saltito suave, sin golpes
             t.localScale = Vector3.one * escala;
             yield return null;
         }
