@@ -160,13 +160,13 @@ public class Tramo3Sensores : MonoBehaviour
     [TextArea] public string fraseFuerte = "¡Llegó a la línea! La neurona dispara.";
     [TextArea] public string fraseProbarMuyFuerte = "Ahora, con mucha fuerza.";
     [TextArea] public string fraseTodoONada = "¿Viste? La chispa es igual. Es todo o nada.";
-    [TextArea] public string fraseDial = "Gira el dial hacia «bajo» para bajar la línea.";
+    [TextArea] public string fraseDial = "Gira la perilla hacia «bajo» y mira qué pasa con la línea.";
     [TextArea] public string fraseProbarBajo = "Presiona suavecito otra vez.";
     [TextArea] public string fraseBajo = "¡Con muy poquito ya dispara! La alarma está más sensible.";
     [TextArea] public string fraseVidrio = "¿Te acuerdas del vidrio en el pie? Cuando lo quitamos, la alarma se apagó.";
     [TextArea] public string fraseAjustar = "Pero si la línea queda así de sensible, hasta pisar suave puede doler, aunque ya pasó.";
     [TextArea] public string fraseVidrio3 = "";
-    [TextArea] public string fraseNormal = "La buena noticia: la línea puede volver a subir. Gira el dial a «normal».";
+    [TextArea] public string fraseNormal = "La buena noticia: la línea puede volver a subir. Gira la perilla a «normal».";
     [TextArea] public string fraseReajuste = "¡Eso es! Tu cuerpo también puede reajustar su alarma.";
     [TextArea] public string fraseCierre = "A esa chispa los científicos le llaman potencial de acción.";
     [TextArea] public string fraseCierre2 = "¡Acabas de construir uno!";
