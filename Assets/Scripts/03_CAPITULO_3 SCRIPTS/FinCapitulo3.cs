@@ -25,15 +25,15 @@ public class FinCapitulo3 : MonoBehaviour
 
     [Header("Ritmo (todo con calma, una cosa a la vez)")]
     [Tooltip("Cuánto tarda en aparecer el fondo sobre la escena")]
-    public float duracionFondo = 2.5f;
-    public float esperaInicial = 0.8f;
-    public float duracionTitulo = 2f;
-    public float duracionEstrella = 0.8f;
-    public float pausaEntreEstrellas = 0.6f;
-    public float duracionLogro = 1.1f;
+    public float duracionFondo = 1.5f;
+    public float esperaInicial = 0.4f;
+    public float duracionTitulo = 0.8f;
+    public float duracionEstrella = 0.5f;
+    public float pausaEntreEstrellas = 0.35f;
+    public float duracionLogro = 0.5f;
     [Tooltip("Pausa entre un logro y el siguiente (después de que termina de aparecer)")]
-    public float pausaEntreLogros = 0.35f;
-    public float duracionBoton = 1.5f;
+    public float pausaEntreLogros = 0.4f;
+    public float duracionBoton = 0.6f;
 
     [Header("Volver al menú")]
     public string escenaMenu = "00_MenuJuego";
@@ -100,7 +100,7 @@ public class FinCapitulo3 : MonoBehaviour
             StartCoroutine(Rebote(e, duracionEstrella));
             yield return new WaitForSeconds(pausaEntreEstrellas);
         }
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(0.65f);
 
         // después los logros, de a uno: cada uno termina de aparecer antes del siguiente
         foreach (var l in logros)
@@ -110,7 +110,7 @@ public class FinCapitulo3 : MonoBehaviour
             yield return SubirYAparecer(l, duracionLogro);
             yield return new WaitForSeconds(pausaEntreLogros);
         }
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.4f);
 
         // al final, el botón para guardar y volver al menú
         if (grupoBoton != null)

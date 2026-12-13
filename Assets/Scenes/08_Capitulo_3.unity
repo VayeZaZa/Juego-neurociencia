@@ -70880,14 +70880,14 @@ MonoBehaviour:
   - {fileID: 155859642}
   botonGuardar: {fileID: 373352948}
   spriteBotonPulsado: {fileID: 21300000, guid: 700289094c4ff3948a5ade4fdeb5262d, type: 3}
-  duracionFondo: 2.5
-  esperaInicial: 0.8
-  duracionTitulo: 2
-  duracionEstrella: 0.8
-  pausaEntreEstrellas: 0.6
-  duracionLogro: 1.1
-  pausaEntreLogros: 0.35
-  duracionBoton: 1.5
+  duracionFondo: 1.5
+  esperaInicial: 0.4
+  duracionTitulo: 0.8
+  duracionEstrella: 0.5
+  pausaEntreEstrellas: 0.35
+  duracionLogro: 0.5
+  pausaEntreLogros: 0.4
+  duracionBoton: 0.6
   escenaMenu: 00_MenuJuego
   musicaMenu: {fileID: 8300000, guid: 14d6e989541f7e346a7ec774f5208597, type: 3}
   sonidoLogro: {fileID: 8300000, guid: 15f11f2909661e146baa9dc1132a5e9c, type: 3}
