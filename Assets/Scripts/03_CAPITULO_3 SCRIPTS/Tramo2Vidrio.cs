@@ -194,6 +194,7 @@ public class Tramo2Vidrio : MonoBehaviour
 
     GameObject jugador;
     Animator animJugador;
+    bool sinContinuar;   // la próxima frase se dice sin botón Continuar (pasa sola)
     bool continuarPulsado, iniciado, confirmado, activo;
     int opcionElegida = -1;
     bool aguantarVisto;
@@ -284,6 +285,7 @@ public class Tramo2Vidrio : MonoBehaviour
         yield return new WaitForSeconds(esperaEnNegro);   // un momento en negro: el cambio de lugar no es de golpe
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
 
+        sinContinuar = true;   // se dice mientras camina
         StartCoroutine(HablaGuia(fraseCaminar));
         if (jugador != null)
         {
@@ -306,6 +308,7 @@ public class Tramo2Vidrio : MonoBehaviour
             }
         }
         if (animJugador != null) animJugador.speed = 1f;
+        yield return VozGuia.EsperarFin();   // el guía termina su frase antes de pisar el vidrio
         OcultarDialogo();
 
         // 2. Pisa el vidrio: destello rojo, "¡Ay!" y la alarma empieza a subir
@@ -372,6 +375,7 @@ public class Tramo2Vidrio : MonoBehaviour
         objetivoActividad = actividadReposo;
         yield return new WaitForSeconds(0.8f);
         if (puntoCamara != null) yield return MoverCamara(puntoCamara, duracionCamara);
+        sinContinuar = true;   // Continuar aparece cuando la alarma ya bajó
         yield return HablaGuia(fraseReposo);
         while (actividad > actividadReposo + 0.03f) yield return null;
         yield return EsperarContinuar();
@@ -883,7 +887,12 @@ public class Tramo2Vidrio : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        if (botonContinuar != null) botonContinuar.gameObject.SetActive(false);
+        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
+        continuarPulsado = false;
+        bool conBoton = !sinContinuar;
+        sinContinuar = false;
+        MostrarContinuar(conBoton);
+        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
         if (textoNombre != null)
         {
             textoNombre.text = nombre;
@@ -898,21 +907,21 @@ public class Tramo2Vidrio : MonoBehaviour
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total; i++)
+        for (int i = 1; i <= total && !continuarPulsado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
         }
+        textoDialogo.maxVisibleCharacters = total;
     }
 
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        continuarPulsado = false;
-        botonContinuar.transform.localScale = Vector3.one;
-        botonContinuar.gameObject.SetActive(true);
-        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
+        // si la frase se dijo sin Continuar, aparece ahora
+        if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
         while (!continuarPulsado) yield return null;
+        VozGuia.Callar();
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;
@@ -920,6 +929,17 @@ public class Tramo2Vidrio : MonoBehaviour
         yield return new WaitForSeconds(0.35f);
         botonContinuar.gameObject.SetActive(false);
         if (imagen != null) imagen.sprite = original;
+        continuarPulsado = false;
+    }
+
+    void MostrarContinuar(bool mostrar)
+    {
+        if (botonContinuar == null) return;
+        if (!mostrar) { botonContinuar.gameObject.SetActive(false); return; }
+        if (botonContinuar.gameObject.activeSelf) return;
+        botonContinuar.transform.localScale = Vector3.one;
+        botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
     }
 
     void PulsarContinuar() => continuarPulsado = true;

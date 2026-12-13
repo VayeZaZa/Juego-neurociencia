@@ -5,13 +5,24 @@ public class MusicManager : MonoBehaviour
 {
     public static MusicManager Instance;
 
+    /// <summary>Lo enciende la voz del guía mientras habla: la música baja un poquito.</summary>
+    public static bool VozHablando;
+
     public AudioSource audioSource;
 
     [Header("Fade al cambiar de canción")]
     public float fadeOutDuration = 2f;
     public float fadeInDuration = 2f;
 
+    [Header("Mientras habla el guía")]
+    [Tooltip("Qué parte del volumen queda mientras el guía habla (1 = no baja nada).")]
+    [Range(0.2f, 1f)] public float volumenConVoz = 0.6f;
+    [Tooltip("Segundos que tarda en bajar o volver a subir.")]
+    public float suavizadoVoz = 0.4f;
+
     private float volumenOriginal;
+    private float volumen;            // volumen de la canción (fades); el real se multiplica por la bajada de voz
+    private float factorVoz = 1f;
     private Coroutine transicionCoroutine;
 
     void Awake()
@@ -27,6 +38,7 @@ public class MusicManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         volumenOriginal = audioSource.volume;
+        volumen = volumenOriginal;
 
         // El loop lo maneja Unity de forma nativa (sin cortes)
         audioSource.loop = true;
@@ -34,8 +46,17 @@ public class MusicManager : MonoBehaviour
 
     void Start()
     {
-        audioSource.volume = volumenOriginal;
+        volumen = volumenOriginal;
+        audioSource.volume = volumen;
         audioSource.Play();
+    }
+
+    void Update()
+    {
+        float objetivo = VozHablando ? volumenConVoz : 1f;
+        float paso = suavizadoVoz > 0f ? Time.unscaledDeltaTime / suavizadoVoz : 1f;
+        factorVoz = Mathf.MoveTowards(factorVoz, objetivo, paso * (1f - volumenConVoz));
+        audioSource.volume = volumen * factorVoz;
     }
 
     IEnumerator Fade(float desde, float hasta, float duracion)
@@ -46,11 +67,11 @@ public class MusicManager : MonoBehaviour
         {
             t += Time.deltaTime;
             float progreso = Mathf.SmoothStep(0f, 1f, t / duracion);
-            audioSource.volume = Mathf.Lerp(desde, hasta, progreso);
+            volumen = Mathf.Lerp(desde, hasta, progreso);
             yield return null;
         }
 
-        audioSource.volume = hasta;
+        volumen = hasta;
     }
 
     // ============================================
@@ -69,7 +90,7 @@ public class MusicManager : MonoBehaviour
 
     private IEnumerator DetenerMusicaSuave()
     {
-        yield return StartCoroutine(Fade(audioSource.volume, 0, fadeOutDuration));
+        yield return StartCoroutine(Fade(volumen, 0, fadeOutDuration));
 
         audioSource.Stop();
         audioSource.time = 0;
@@ -98,7 +119,7 @@ public class MusicManager : MonoBehaviour
             yield break;
 
         // 1. Bajar el volumen de lo que está sonando ahora
-        yield return StartCoroutine(Fade(audioSource.volume, 0, fadeOutDuration));
+        yield return StartCoroutine(Fade(volumen, 0, fadeOutDuration));
 
         audioSource.Stop();
         audioSource.time = 0;
@@ -106,7 +127,7 @@ public class MusicManager : MonoBehaviour
         // 2. Poner el nuevo clip y reproducir en loop nativo
         audioSource.clip = nuevoClip;
         audioSource.loop = true;
-        audioSource.volume = 0;
+        volumen = 0;
         audioSource.Play();
 
         // 3. Subir el volumen despacio

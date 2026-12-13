@@ -1,0 +1,72 @@
+¡Hola, {nombre}! Hoy vamos a bajar a un lugar muy especial: debajo de tu piel.	c0_saludo	c0_saludo
+Esta es tu red de nervios. Trabaja para ti todo el tiempo, incluso cuando no sientes nada.	c0_final	c0_final
+Mira, este es tu cuerpo por dentro. Antes de explorar, quiero saber qué piensas.	t1_inicio	t1_inicio
+¿Cuándo crees que trabajan tus nervios?	t1_pregunta	t1_pregunta
+Toca el pie, la mano y la espalda para ver qué pasa.	t1_explorar	t1_explorar
+Cuando caminas, tu pie avisa si el suelo está frío o mojado.	t1_pie	t1_pie
+Cuando tomas una taza de café, tu mano avisa si está caliente.	t1_mano	t1_mano
+Ahora mismo tu espalda siente dónde estás sentad{o}.	t1_espalda_h	t1_espalda_m
+¡Así es! Tus nervios vigilan mucho más de lo que llega a doler.	t1_compararA	t1_compararA
+Es una idea común, pero le falta algo: tus nervios detectan primero, y luego tu cerebro decide si duele.	t1_compararB	t1_compararB
+Tus nervios patrullan en silencio. No esperan al dolor para existir.	t1_cierre	t1_cierre
+Sigamos caminando por tu cuerpo.	t2_caminar	t2_caminar
+Mira tu cuerpo por dentro: tus nervios llevan el aviso del pie hasta el cerebro.	t2_nervios	t2_nervios
+Esta barra muestra qué tan fuerte suena la alarma.	t2_barra	t2_barra
+¿Qué haces?	t2_pregunta	t2_pregunta
+Aguantar no quita el peligro: la alarma sigue sonando fuerte.	t2_respuestaB	t2_respuestaB
+Mientras el vidrio siga ahí, la alarma no baja. ¿Qué haces?	t2_otraVez	t2_otraVez
+Mantén presionado el vidrio y arrástralo hacia arriba.	t2_sacar	t2_sacar
+Sin el vidrio, la alarma baja poco a poco hasta calmarse.	t2_reposo	t2_reposo
+Esto es dolor agudo: hay una causa presente.	t2_agudo	t2_agudo
+Pero… ¿y si el vidrio ya no estuviera y la alarma siguiera sonando?	t2_capitulo4	t2_capitulo4
+Te dejo esta pregunta para que la pienses.	t2_reflexion	t2_reflexion
+Bienvenid{o} al laboratorio de sensores.	t3_bienvenida_h	t3_bienvenida_m
+Tu piel tiene sensores distintos. Cada uno despierta con algo diferente.	t3_sensores	t3_sensores
+Estas puertas son los sensores: uno nota la presión, otro el calor y otro ciertas sustancias.	t3_puertas	t3_puertas
+¿Podrás identificar cuál puerta reconoce cada señal?	t3_arrastrar	t3_arrastrar
+Este sensor nota la presión, como una piedrita en el zapato.	t3_presion	t3_presion
+Este sensor nota el calor y el frío, como una taza de café caliente.	t3_calor	t3_calor
+Este sensor nota sustancias, como cuando el limón cae en un rasguño y arde.	t3_quimico	t3_quimico
+Ese sensor no reconoce eso. Prueba otra puerta.	t3_error	t3_error
+Los tres sensores le avisan a esta neurona. Mira cómo se enciende.	t3_todos	t3_todos
+Esta columna se llena como un vaso. La línea amarilla es el umbral: si el vaso llega ahí, la neurona dispara.	t3_medidor	t3_medidor
+Presiona la piedrita, suavecito.	t3_probarSuave	t3_probarSuave
+No llegó a la línea. La neurona no dispara.	t3_suave	t3_suave
+Ahora, más fuerte.	t3_probarFuerte	t3_probarFuerte
+¡Llegó a la línea! La neurona dispara.	t3_fuerte	t3_fuerte
+Ahora, con mucha fuerza.	t3_probarMuyFuerte	t3_probarMuyFuerte
+¿Viste? La chispa es igual. Es todo o nada.	t3_todoONada	t3_todoONada
+Gira la perilla hacia «bajo» y mira qué pasa con la línea.	t3_dial	t3_dial
+Presiona suavecito otra vez.	t3_probarBajo	t3_probarBajo
+¡Con muy poquito ya dispara! La alarma está más sensible.	t3_bajo	t3_bajo
+¿Te acuerdas del vidrio en el pie? Cuando lo quitamos, la alarma se apagó.	t3_vidrio	t3_vidrio
+Pero si la línea queda así de sensible, hasta pisar suave puede doler, aunque ya pasó.	t3_ajustar	t3_ajustar
+La buena noticia: la línea puede volver a subir. Gira la perilla a «normal».	t3_normal	t3_normal
+¡Eso es! Tu cuerpo también puede reajustar su alarma.	t3_reajuste	t3_reajuste
+A esa chispa los científicos la llaman potencial de acción.	t3_cierre	t3_cierre
+¡Acabamos de crear una!	t3_cierre2	t3_cierre2
+Este puente representa tu médula. Por aquí viajan las señales entre tu cuerpo y tu cerebro.	t4_puente	t4_puente
+Antes de cruzar, dime qué crees:	t4_pregunta	t4_pregunta
+La médula no es un simple cable. Aquí se decide cuánta señal llega al cerebro.	t4_compuerta	t4_compuerta
+Mira esta barra. Representa el volumen de tu alarma.	t4_volumenQueEs	t4_volumenQueEs
+Ahora está en rojo porque la compuerta está muy abierta, deja pasar mucha señal y suena fuerte.	t4_abierta	t4_abierta
+Respira conmigo siguiendo el círculo.	t4_respira	t4_respira
+¡Mira! Al respirar con calma, pasa menos señal y el volumen baja.	t4_calma	t4_calma
+Baja la amenaza y la atención al dolor, y sube la calma.	t4_barras	t4_barras
+Pero ¿qué pasaría si cerráramos la compuerta del todo? Podrías incluso pisar un vidrio y no darte cuenta.	t4_cerrarDelTodo	t4_cerrarDelTodo
+Recuerda que tu alarma trabaja para ti. La idea es bajarle el volumen, no apagarla.	t4_volumen	t4_volumen
+Y tu cerebro también manda órdenes hacia abajo para subir o bajar ese volumen.	t4_ordenes	t4_ordenes
+Y te pregunto... ¿Notas la ropa sobre tu piel?	t4_ropa	t4_ropa
+¡Tu ropa siempre estuvo ahí! Pero tu cerebro decide que no merece tu atención.	t4_ropa2	t4_ropa2
+Parecía lógico. Pero si la médula fuera solo un cable, todo se sentiría siempre igual.	t4_respuestaA	t4_respuestaA
+La médula puede subir o bajar la señal.	t4_respuestaB	t4_respuestaB
+Esta perilla te acompañará en lo que viene.	t4_perilla	t4_perilla
+¡Lo lograste, {nombre}! Aprendiste a bajarle el volumen a tu alarma.	t4_logro	t4_logro
+Y por eso te has ganado algo muy especial...	t4_logro2	t4_logro2
+¡El Dial ahora es tuyo! Con él puedes bajarle el volumen a la alarma, sin apagarla.	t4_dialTuyo	t4_dialTuyo
+Respirar con calma y no pensar todo el tiempo en el dolor ayudan a bajar el volumen.	t4_dialAyuda	t4_dialAyuda
+Cuando hagas tu ejercicio, piensa en una señal que se puede ajustar, no en un cuerpo roto.	t4_cierre	t4_cierre
+Hoy recorriste todo el viaje de una señal... desde tus nervios, por la médula, hasta tu cerebro.	t4_despedida1	t4_despedida1
+Y descubriste algo muy valioso: tu alarma se puede ajustar.	t4_despedida2	t4_despedida2
+En el próximo capítulo seguiremos este viaje... ¡Te espero!	t4_despedida3	t4_despedida3
+¡Ahí vamos!	c0_vamos	c0_vamos

@@ -108,6 +108,7 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     GameObject jugador;
     Animator animJugador;
     Transform padreJugador, padreGuia;
+    bool sinContinuar;   // la próxima frase se dice sin botón Continuar (pasa sola)
     bool continuarPulsado;
     Vector3 offsetActual;
     float miradaActual;
@@ -163,8 +164,10 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         yield return HablaGuia(fraseSaludo);
         yield return EsperarContinuar();
         // El explorador todavía no habla: la frase la dice el Guía.
+        sinContinuar = true;
         yield return HablaGuia(fraseJugador);
-        yield return new WaitForSeconds(1.2f);
+        yield return VozGuia.EsperarFin();
+        yield return new WaitForSeconds(0.6f);
         OcultarDialogo();
 
         // 3. La cámara se aleja y la plataforma baja; el jugador empieza a bailar
@@ -304,29 +307,33 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        if (botonContinuar != null) botonContinuar.gameObject.SetActive(false);
+        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
+        continuarPulsado = false;
+        bool conBoton = !sinContinuar;
+        sinContinuar = false;
+        MostrarContinuar(conBoton);
+        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
         if (textoNombre != null) textoNombre.text = nombre;
         string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador));
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total; i++)
+        for (int i = 1; i <= total && !continuarPulsado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
         }
+        textoDialogo.maxVisibleCharacters = total;
     }
 
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        continuarPulsado = false;
-        if (checkContinuar != null) checkContinuar.SetActive(false);
-        botonContinuar.transform.localScale = Vector3.one;
-        botonContinuar.gameObject.SetActive(true);
-        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
+        // si la frase se dijo sin Continuar, aparece ahora
+        if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
         while (!continuarPulsado) yield return null;
+        VozGuia.Callar();
 
         // Check verde con rebote: el botón cambia a su versión verde
         // (no se desactiva el botón para que Unity no lo oscurezca; PulsarContinuar ya ignora clics extra)
@@ -339,6 +346,18 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         botonContinuar.gameObject.SetActive(false);
         if (imagen != null) imagen.sprite = original;
         if (checkContinuar != null) checkContinuar.SetActive(false);
+        continuarPulsado = false;
+    }
+
+    void MostrarContinuar(bool mostrar)
+    {
+        if (botonContinuar == null) return;
+        if (!mostrar) { botonContinuar.gameObject.SetActive(false); return; }
+        if (botonContinuar.gameObject.activeSelf) return;
+        if (checkContinuar != null) checkContinuar.SetActive(false);
+        botonContinuar.transform.localScale = Vector3.one;
+        botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
     }
 
     /// <summary>Lo llama el botón Continuar (se conecta solo en PrepararUI).</summary>
