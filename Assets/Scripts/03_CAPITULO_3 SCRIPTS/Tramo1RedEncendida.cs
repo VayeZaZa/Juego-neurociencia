@@ -38,6 +38,10 @@ public class Tramo1RedEncendida : MonoBehaviour
         [NonSerialized] public float extraActual = 1f;
     }
 
+    [Header("Ritmo entre escenas")]
+    [Tooltip("Pausa al terminar el tramo, antes de pasar a la siguiente escena")]
+    public float esperaAntesDeCambiar = 2f;
+
     [Header("Personajes")]
     public GameObject avatarHombre;
     public GameObject avatarMujer;
@@ -113,7 +117,7 @@ public class Tramo1RedEncendida : MonoBehaviour
     public string respuestaB = "Solo trabajan cuando algo me duele.";
     [TextArea] public string fraseExplorar = "Toca el pie, la mano y la espalda para ver qué pasa.";
     [TextArea] public string compararA = "¡Así es! Tus nervios vigilan mucho más de lo que llega a doler.";
-    [TextArea] public string compararB = "Es una idea común, pero le falta algo: primero tus nervios detectan, y después tu cerebro decide.";
+    [TextArea] public string compararB = "Es una idea común, pero le falta algo: tus nervios detectan primero, y luego tu cerebro decide si duele.";
     [TextArea] public string fraseCierre = "Tus nervios patrullan en silencio. No esperan al dolor para existir.";
 
     [Header("Tiempos")]
@@ -257,6 +261,8 @@ public class Tramo1RedEncendida : MonoBehaviour
         if (animGuia != null && TieneParametro(animGuia, "Aplaudir")) animGuia.SetBool("Aplaudir", false);
         if (animJugador != null && animJugador.isActiveAndEnabled) animJugador.CrossFade(animIdleJugador, 0.4f);
 
+        // un respiro antes de cambiar de escena, para que no sea de golpe
+        yield return new WaitForSeconds(esperaAntesDeCambiar);
         if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
         Progreso.Marcar(ClaveCompletado);
         alTerminar?.Invoke();
@@ -412,25 +418,30 @@ public class Tramo1RedEncendida : MonoBehaviour
             if (i < checksRespuesta.Length && checksRespuesta[i] != null) checksRespuesta[i].SetActive(false);
         }
         if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(false);
-        if (panelRespuestas != null) panelRespuestas.SetActive(true);
+        if (panelRespuestas != null) yield return CinematicaDescensoCap3.FundirPanel(panelRespuestas, true, 0.6f);
         while (!confirmado) yield return null;
         if (botonConfirmar != null) yield return Rebote(botonConfirmar.transform, 0.25f);
-        if (panelRespuestas != null) panelRespuestas.SetActive(false);
+        if (panelRespuestas != null) yield return CinematicaDescensoCap3.FundirPanel(panelRespuestas, false, 0.4f);
     }
 
     void Seleccionar(int i)
     {
         if (panelRespuestas == null || !panelRespuestas.activeSelf || confirmado) return;
         opcionElegida = i;
+        SonidosCap3.Click();
         for (int j = 0; j < checksRespuesta.Length; j++)
             if (checksRespuesta[j] != null) checksRespuesta[j].SetActive(j == i);
         if (i < checksRespuesta.Length && checksRespuesta[i] != null) StartCoroutine(Rebote(checksRespuesta[i].transform, 0.22f));
-        if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(true);
+        if (botonConfirmar != null && !botonConfirmar.gameObject.activeSelf)
+        {
+            botonConfirmar.gameObject.SetActive(true);
+            StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonConfirmar.gameObject, 0.4f));
+        }
     }
 
     void Confirmar()
     {
-        if (panelRespuestas != null && panelRespuestas.activeSelf && opcionElegida >= 0) confirmado = true;
+        if (panelRespuestas != null && panelRespuestas.activeSelf && opcionElegida >= 0) { confirmado = true; SonidosCap3.Click(); }
     }
 
     void MostrarTarjeta()
@@ -463,6 +474,7 @@ public class Tramo1RedEncendida : MonoBehaviour
     IEnumerator MostrarAviso()
     {
         if (avisoMapa == null) yield break;
+        SonidosCap3.Premio();
         StartCoroutine(Rebote(avisoMapa.transform, 0.5f));
         yield return Fundir(avisoMapa, 0f, 1f, 0.5f);
         yield return new WaitForSeconds(tiempoAviso);
@@ -544,6 +556,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         continuarPulsado = false;
         botonContinuar.transform.localScale = Vector3.one;
         botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
         while (!continuarPulsado) yield return null;
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;

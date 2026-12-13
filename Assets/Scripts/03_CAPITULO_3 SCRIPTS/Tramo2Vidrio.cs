@@ -19,6 +19,19 @@ using UnityEngine.UI;
 /// </summary>
 public class Tramo2Vidrio : MonoBehaviour
 {
+    [Header("Sonido")]
+    [Tooltip("Suena al pisar el vidrio, cuando la alarma empieza")]
+    public AudioClip musicaAlarma;
+    [Tooltip("Vuelve al retirar el vidrio, mientras la alarma baja")]
+    public AudioClip musicaCalma;
+    public AudioClip sonidoVidrio;
+
+    [Header("Ritmo entre escenas")]
+    [Tooltip("Pausa al terminar el tramo, antes de pasar a la siguiente escena")]
+    public float esperaAntesDeCambiar = 2f;
+    [Tooltip("Cuánto se queda en negro al llegar, antes de mostrar el pasillo")]
+    public float esperaEnNegro = 1f;
+
     [Header("Personajes")]
     public GameObject avatarHombre;
     public GameObject avatarMujer;
@@ -153,10 +166,10 @@ public class Tramo2Vidrio : MonoBehaviour
     [TextArea] public string pregunta = "¿Qué haces?";
     public string respuestaA = "Retiro el vidrio.";
     public string respuestaB = "Intento seguir y aguantar.";
-    [TextArea] public string fraseRespuestaB = "La amenaza persiste y la actividad sigue alta.";
+    [TextArea] public string fraseRespuestaB = "Aguantar no quita el peligro: la alarma sigue sonando fuerte.";
     [TextArea] public string fraseOtraVez = "Mientras el vidrio siga ahí, la alarma no baja.";
     [TextArea] public string fraseSacar = "Mantén presionado el vidrio y arrástralo hacia arriba.";
-    [TextArea] public string fraseReposo = "Quitar el vidrio permite que la actividad vuelva poco a poco al reposo.";
+    [TextArea] public string fraseReposo = "Sin el vidrio, la alarma baja poco a poco hasta calmarse.";
     [TextArea] public string fraseAgudo = "Esto es dolor agudo: hay una causa presente.";
     [Tooltip("La pregunta que queda abierta al cerrar el tramo (el Tramo 3 empieza a responderla con el umbral).")]
     [TextArea] public string fraseCapitulo4 = "Pero… ¿y si el vidrio ya no estuviera y la alarma siguiera sonando?";
@@ -243,6 +256,7 @@ public class Tramo2Vidrio : MonoBehaviour
     IEnumerator Secuencia()
     {
         // 1. Fundido al pasillo: el jugador camina solo, despacio, y la cámara lo sigue
+        SonidosCap3.Whoosh();
         yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
         foreach (var g in ocultarAlEmpezar) if (g != null) g.SetActive(false);
         if (escenario != null) escenario.SetActive(true);
@@ -267,6 +281,7 @@ public class Tramo2Vidrio : MonoBehaviour
         Caminando(true);   // el animador vuelve a idle si el bool "Walking" está apagado
         if (camara != null) camara.gameObject.SetActive(true);
         SeguirJugador(1f);
+        yield return new WaitForSeconds(esperaEnNegro);   // un momento en negro: el cambio de lugar no es de golpe
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
 
         StartCoroutine(HablaGuia(fraseCaminar));
@@ -294,6 +309,8 @@ public class Tramo2Vidrio : MonoBehaviour
         OcultarDialogo();
 
         // 2. Pisa el vidrio: destello rojo, "¡Ay!" y la alarma empieza a subir
+        CinematicaDescensoCap3.Sonido(sonidoVidrio);
+        CinematicaDescensoCap3.Musica(musicaAlarma);
         if (vidrioSuelo != null) vidrioSuelo.SetActive(false);
         if (animJugador != null && animJugador.isActiveAndEnabled) animJugador.CrossFade(animGolpe, 0.15f);
         Caminando(false);
@@ -351,6 +368,7 @@ public class Tramo2Vidrio : MonoBehaviour
         yield return SacarVidrio();
 
         // 6. Reposo: vuelve al cuerpo, la actividad baja poco a poco y todo pasa de rojo a azul
+        CinematicaDescensoCap3.Musica(musicaCalma);
         objetivoActividad = actividadReposo;
         yield return new WaitForSeconds(0.8f);
         if (puntoCamara != null) yield return MoverCamara(puntoCamara, duracionCamara);
@@ -368,9 +386,15 @@ public class Tramo2Vidrio : MonoBehaviour
             yield return HablaGuia(fraseReflexion);
             yield return EsperarContinuar();
         }
-        if (ocultarGuia && guia != null) guia.gameObject.SetActive(guiaVisible);
         OcultarDialogo();
         yield return Fundir(barraAlarma, 1f, 0f, 0.6f);
+        // un respiro antes de irse a negro, para que no sea de golpe
+        yield return new WaitForSeconds(esperaAntesDeCambiar);
+        SonidosCap3.Whoosh();
+        // se va a negro aquí mismo: la guía y el jugador se reacomodan ya en negro,
+        // así no se ve un salto antes de pasar al laboratorio
+        yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
+        if (ocultarGuia && guia != null) guia.gameObject.SetActive(guiaVisible);
         if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
         activo = false;   // deja de pintar el fondo y la niebla: el siguiente tramo pone los suyos
 
@@ -778,25 +802,30 @@ public class Tramo2Vidrio : MonoBehaviour
             if (i < checksRespuesta.Length && checksRespuesta[i] != null) checksRespuesta[i].SetActive(false);
         }
         if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(false);
-        if (panelRespuestas != null) panelRespuestas.SetActive(true);
+        if (panelRespuestas != null) yield return CinematicaDescensoCap3.FundirPanel(panelRespuestas, true, 0.6f);
         while (!confirmado) yield return null;
         if (botonConfirmar != null) yield return Rebote(botonConfirmar.transform, 0.25f);
-        if (panelRespuestas != null) panelRespuestas.SetActive(false);
+        if (panelRespuestas != null) yield return CinematicaDescensoCap3.FundirPanel(panelRespuestas, false, 0.4f);
     }
 
     void Seleccionar(int i)
     {
         if (!activo || panelRespuestas == null || !panelRespuestas.activeSelf || confirmado) return;
         opcionElegida = i;
+        SonidosCap3.Click();
         for (int j = 0; j < checksRespuesta.Length; j++)
             if (checksRespuesta[j] != null) checksRespuesta[j].SetActive(j == i);
         if (i < checksRespuesta.Length && checksRespuesta[i] != null) StartCoroutine(Rebote(checksRespuesta[i].transform, 0.22f));
-        if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(true);
+        if (botonConfirmar != null && !botonConfirmar.gameObject.activeSelf)
+        {
+            botonConfirmar.gameObject.SetActive(true);
+            StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonConfirmar.gameObject, 0.4f));
+        }
     }
 
     void Confirmar()
     {
-        if (activo && panelRespuestas != null && panelRespuestas.activeSelf && opcionElegida >= 0) confirmado = true;
+        if (activo && panelRespuestas != null && panelRespuestas.activeSelf && opcionElegida >= 0) { confirmado = true; SonidosCap3.Click(); }
     }
 
     // ---------------------------------------------------------------- personajes
@@ -882,6 +911,7 @@ public class Tramo2Vidrio : MonoBehaviour
         continuarPulsado = false;
         botonContinuar.transform.localScale = Vector3.one;
         botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
         while (!continuarPulsado) yield return null;
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;

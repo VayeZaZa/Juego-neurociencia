@@ -19,6 +19,11 @@ using UnityEngine.UI;
 /// </summary>
 public class Tramo4Compuerta : MonoBehaviour
 {
+    [Header("Sonido")]
+    public AudioClip musica;
+    [Tooltip("Canción del baile del final (sigue en la pantalla de logros)")]
+    public AudioClip musicaCelebracion;
+
     [Header("Personajes")]
     public GameObject avatarHombre;
     public GameObject avatarMujer;
@@ -31,6 +36,13 @@ public class Tramo4Compuerta : MonoBehaviour
     public string animIdleJugador = "Happy Idle";
     public string animIdleGuia = "Fishing Idle";
     public string animSenalarGuia = "Pointing";
+    [Tooltip("Baile corto del jugador al terminar el capítulo")]
+    public string animCelebrarJugador = "Excited";
+    public float segundosCelebrar = 4f;
+    [Tooltip("Pausa entre la última frase y el baile")]
+    public float pausaAntesDeCelebrar = 1f;
+    [Tooltip("Cuánto se acerca la cámara durante la celebración")]
+    public float acercarAlCelebrar = 1.5f;
 
     [Header("Escenario")]
     public GameObject escenario;
@@ -50,9 +62,6 @@ public class Tramo4Compuerta : MonoBehaviour
     [Tooltip("Plano cercano del jugador para el momento de la ropa")]
     public Transform puntoCamaraJugador;
     public float duracionCamara = 2.2f;
-    [Tooltip("Cuánto retrocede la cámara mientras la manito señala la compuerta.")]
-    public float alejarAlSenalar = 2f;
-    public float segundosAlejar = 4f;
 
     [Header("La señal")]
     [Tooltip("Donde nacen las bolitas (el pie)")]
@@ -98,7 +107,7 @@ public class Tramo4Compuerta : MonoBehaviour
     [Tooltip("Segundos que la manito espera antes de pasar a la siguiente barra")]
     public float pausaEntreBarras = 1.2f;
     [Tooltip("Segundos de espera al terminar las barras, antes del siguiente diálogo")]
-    public float pausaTrasBarras = 2f;
+    public float pausaTrasBarras = 0.5f;
 
     [Header("UI de este tramo")]
     public CanvasGroup grupoPrediccion;
@@ -121,14 +130,16 @@ public class Tramo4Compuerta : MonoBehaviour
     public Image imagenRespira;
     public Sprite spriteTomaAire;
     public Sprite spriteSueltaAire;
-    public float segundosInhalar = 4f;
-    public float segundosExhalar = 4f;
+    public float segundosInhalar = 2.5f;
+    public float segundosExhalar = 2.5f;
     public int respiraciones = 2;
     public CanvasGroup avisoPerilla;
     [Tooltip("Manito que señala (apunta hacia abajo)")]
     public RectTransform manito;
-    [Tooltip("Punto (sin modelo) donde la manito señala la compuerta")]
-    public Transform puntoManitoCompuerta;
+    [Tooltip("Cuánto a la izquierda del centro de la compuerta queda la punta del dedo (unidades del mundo)")]
+    public float separacionManitoCompuerta = 3.8f;
+    [Tooltip("Cuánto más arriba del centro de la compuerta queda la manito (unidades del mundo)")]
+    public float alturaManitoCompuerta = 2f;
 
     [Header("Premio del capítulo: el Dial (como el lente del capítulo 2)")]
     [Tooltip("Modelo 3D del Dial: sale pequeñito, crece, se ilumina y gira")]
@@ -155,31 +166,38 @@ public class Tramo4Compuerta : MonoBehaviour
     public Sprite spriteCheck;
 
     [Header("Frases ({o} = o/a según el avatar)")]
-    [TextArea] public string frasePuente = "Este puente es la médula. Une tu cuerpo con tu cerebro.";
+    [TextArea] public string frasePuente = "Este puente representa tu médula. Por aquí viajan las señales entre tu cuerpo y tu cerebro.";
     [TextArea] public string frasePregunta = "Antes de cruzar, dime qué crees:";
-    [TextArea] public string fraseCompuerta = "La médula no es un simple cable. Aquí se decide cuánta señal sigue hacia el cerebro.";
-    [TextArea] public string fraseAbierta = "Mira el volumen: está en rojo porque la compuerta está muy abierta. La alarma suena fuerte.";
-    [TextArea] public string fraseRespira = "Respiremos juntos. Sigue el círculo.";
-    [TextArea] public string fraseCalma = "¡Mira! Al respirar con calma, pasa menos señal.";
-    [TextArea] public string fraseBarras = "Estas dos barras abren la compuerta: la amenaza y la atención al dolor. Bájalas.";
-    [TextArea] public string fraseCerrarDelTodo = "¿Y si pudieras cerrarla del todo? No sería bueno: ya no te enterarías del vidrio.";
-    [TextArea] public string fraseVolumen = "Tu alarma trabaja para ti. Se trata de bajarle el volumen, no de apagarla.";
+    [TextArea] public string fraseCompuerta = "La médula no es un simple cable. Aquí se decide cuánta señal llega al cerebro.";
+    [TextArea] public string fraseVolumenQueEs = "Mira esta barra. Representa el volumen de tu alarma.";
+    [TextArea] public string fraseAbierta = "Ahora está en rojo porque la compuerta está muy abierta, deja pasar mucha señal y suena fuerte.";
+    [TextArea] public string fraseRespira = "Respira conmigo siguiendo el círculo.";
+    [TextArea] public string fraseCalma = "¡Mira! Al respirar con calma, pasa menos señal y el volumen baja.";
+    [TextArea] public string fraseBarras = "Baja la amenaza y la atención al dolor, y sube la calma.";
+    [TextArea] public string fraseCerrarDelTodo = "Pero ¿qué pasaría si cerráramos la compuerta del todo? Podrías incluso pisar un vidrio y no darte cuenta.";
+    [TextArea] public string fraseVolumen = "Recuerda que tu alarma trabaja para ti. La idea es bajarle el volumen, no apagarla.";
     [TextArea] public string fraseOrdenes = "Y tu cerebro también manda órdenes hacia abajo para subir o bajar ese volumen.";
-    [TextArea] public string fraseRopa = "¿Notas ahora la ropa sobre tu piel?";
-    [TextArea] public string fraseRopa2 = "Estaba ahí hace un minuto, pero tu sistema decidió que no merecía tu atención.";
-    [TextArea] public string fraseRespuestaA = "Parecía lógico. Pero si solo llevara la señal, todo se sentiría siempre igual, y acabas de ver que no.";
-    [TextArea] public string fraseRespuestaB = "¡Así es! La médula puede subir o bajar la señal.";
+    [TextArea] public string fraseRopa = "Y te pregunto... ¿Notas la ropa sobre tu piel?";
+    [TextArea] public string fraseRopa2 = "¡Tu ropa siempre estuvo ahí! Pero tu cerebro decide que no merece tu atención.";
+    [TextArea] public string fraseRespuestaA = "Parecía lógico. Pero si la médula fuera solo un cable, todo se sentiría siempre igual.";
+    [TextArea] public string fraseRespuestaB = "La médula puede subir o bajar la señal.";
     [TextArea] public string frasePerilla = "Esta perilla te acompañará en lo que viene.";
     [TextArea] public string fraseLogro = "¡Lo lograste, {nombre}! Aprendiste a bajarle el volumen a tu alarma.";
-    [TextArea] public string fraseLogro2 = "Por eso te has ganado algo muy especial.";
-    [TextArea] public string fraseDialTuyo = "¡El Dial ahora es tuyo!";
-    [TextArea] public string fraseDialUso = "Con él puedes bajarle el volumen a la alarma, sin apagarla.";
-    [TextArea] public string fraseDialAyuda = "Respirar con calma y no ponerle toda tu atención al dolor ayudan a bajarlo.";
-    [TextArea] public string fraseRespirarAntes = "Respirar antes de moverte ayuda a cerrar un poco la compuerta.";
+    [TextArea] public string fraseLogro2 = "Y por eso te has ganado algo muy especial...";
+    [TextArea] public string fraseDialTuyo = "¡El Dial ahora es tuyo! Con él puedes bajarle el volumen a la alarma, sin apagarla.";
+    [TextArea] public string fraseDialUso = "";
+    [TextArea] public string fraseDialAyuda = "Respirar con calma y no pensar todo el tiempo en el dolor ayudan a bajar el volumen.";
+    [TextArea] public string fraseRespirarAntes = "";
     [TextArea] public string fraseCierre = "Cuando hagas tu ejercicio, piensa en una señal que se puede ajustar, no en un cuerpo roto.";
+    [Header("Despedida del capítulo (antes del baile)")]
+    [TextArea] public string fraseDespedida1 = "Hoy recorriste todo el viaje de una señal... desde tus nervios, por la médula, hasta tu cerebro.";
+    [TextArea] public string fraseDespedida2 = "Y descubriste algo muy valioso: tu alarma se puede ajustar.";
+    [TextArea] public string fraseDespedida3 = "En el próximo capítulo seguiremos este viaje... ¡Te espero!";
 
     [Header("Tiempos")]
     public float duracionFundido = 1f;
+    [Tooltip("Segundos en negro antes de mostrar el puente")]
+    public float esperaEnNegro = 1f;
     public float velocidadEscritura = 0.035f;
 
     [Header("Al terminar (fin del capítulo 3)")]
@@ -259,13 +277,14 @@ public class Tramo4Compuerta : MonoBehaviour
 
     IEnumerator Secuencia()
     {
-        // 0. Llegada al puente
-        yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
+        CinematicaDescensoCap3.Musica(musica);
+        // 0. Llegada al puente (si el laboratorio ya dejó la pantalla en negro, no se repite el fundido)
+        if (fundidoNegro == null || fundidoNegro.alpha < 0.99f)
+            yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
         foreach (var g in ocultarAlEmpezar) if (g != null) g.SetActive(false);
         if (escenario != null) escenario.SetActive(true);
         activo = true;
         AplicarFondo();
-        bool raizOriginal = animJugador != null && animJugador.applyRootMotion;
         if (animJugador != null) animJugador.applyRootMotion = false;
         ColocarPersonajes();
         amenaza = amenazaInicial; atencion = atencionInicial; calma = calmaInicial;
@@ -281,6 +300,8 @@ public class Tramo4Compuerta : MonoBehaviour
         StartCoroutine(FlujoSenal());
         // la guía ya está señalando el puente cuando se ve la escena
         ReproducirYa(animGuia, animSenalarGuia);
+        // un momento corto en negro para que el cambio de lugar no sea de golpe
+        yield return new WaitForSeconds(esperaEnNegro);
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
 
         // 1. El puente y la pregunta 4A / 4B
@@ -301,15 +322,14 @@ public class Tramo4Compuerta : MonoBehaviour
         Transform planoManito = puntoCamaraManito != null ? puntoCamaraManito : puntoCamaraGeneral;
         if (planoManito != null) yield return MoverCamara(planoManito, duracionCamara);
         Senalar();
-        SenalarMundo(puntoManitoCompuerta != null ? puntoManitoCompuerta : puntoCompuerta);
-        StartCoroutine(AlejarCamara(alejarAlSenalar, segundosAlejar));
+        SenalarMundo(puntoCompuerta);
         yield return HablaGuia(fraseCompuerta);
         yield return EsperarContinuar();
         QuitarManito();
         yield return MostrarGrupo(grupoVolumen, true);
         if (grupoVolumen != null) SenalarInterfaz((RectTransform)grupoVolumen.transform);
-        yield return HablaGuia(fraseAbierta);
-        yield return EsperarContinuar();
+        yield return Decir(fraseVolumenQueEs);
+        yield return Decir(fraseAbierta);
         QuitarManito();
 
         // 3. Primer éxito fácil: respirar sube la calma
@@ -335,6 +355,7 @@ public class Tramo4Compuerta : MonoBehaviour
         // espera con calma por si la persona sigue moviendo las barras
         yield return new WaitForSeconds(pausaTrasBarras);
         StartCoroutine(DestelloCompuerta());
+        SonidosCap3.Compuerta();
         yield return new WaitForSeconds(0.8f);
         foreach (var g in new[] { filaCalma, filaAmenaza, filaAtencion }) StartCoroutine(MostrarGrupo(g, false));
 
@@ -347,8 +368,7 @@ public class Tramo4Compuerta : MonoBehaviour
         // 6. Órdenes que bajan del cerebro (se ve sin diálogo)
         OcultarDialogo();
         yield return OrdenesDescendentes(7);
-        yield return HablaGuia(fraseOrdenes);
-        yield return EsperarContinuar();
+        yield return Decir(fraseOrdenes);
 
         // 7. Momento de la ropa
         StartCoroutine(DesvanecerDialogo(0.6f));
@@ -385,18 +405,28 @@ public class Tramo4Compuerta : MonoBehaviour
 
         // 10. Cierre
         if (puntoCamaraGeneral != null) yield return MoverCamara(puntoCamaraGeneral, duracionCamara);
-        yield return HablaGuia(fraseRespirarAntes);
-        yield return EsperarContinuar();
+        yield return Decir(fraseRespirarAntes);
         yield return HablaGuia(fraseCierre);
         yield return EsperarContinuar();
+        // despedida del capítulo, antes del baile
+        yield return Decir(fraseDespedida1);
+        yield return Decir(fraseDespedida2);
+        yield return Decir(fraseDespedida3);
         OcultarDialogo();
-        yield return Fundir(fundidoNegro, 0f, 1f, duracionFundido * 1.5f);
-        flujoActivo = false;
-        if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
+
+        // 11. Celebración corta: el jugador baila, la guía aplaude y la cámara se acerca despacio.
+        // Sin fundido a negro: la pantalla final aparece encima (semitransparente) y la escena
+        // sigue moviéndose detrás, así no se ve estático
+        yield return new WaitForSeconds(pausaAntesDeCelebrar);   // un segundito, como en los otros capítulos
+        CinematicaDescensoCap3.MusicaUnaVez(musicaCelebracion);   // la canción del baile suena una sola vez
+        if (animJugador != null && animJugador.HasState(0, Animator.StringToHash(animCelebrarJugador)))
+            animJugador.CrossFade(animCelebrarJugador, 0.2f);
+        Aplaudir(true);
+        StartCoroutine(AcercarCamara(acercarAlCelebrar, segundosCelebrar + 6f));
+        yield return new WaitForSeconds(segundosCelebrar);
 
         Progreso.Marcar(ClaveCompletado);
         Progreso.CompletarCapitulo(3);
-        activo = false;
         alTerminar?.Invoke();
     }
 
@@ -421,6 +451,7 @@ public class Tramo4Compuerta : MonoBehaviour
         if (escalaFinal == Vector3.zero) escalaFinal = Vector3.one;
         premioDial.transform.localScale = Vector3.zero;
         premioDial.SetActive(true);
+        SonidosCap3.Premio();
         premioGirando = true;
         if (luzPremio != null) { luzPremio.gameObject.SetActive(true); luzPremio.intensity = 0f; }
         float x = 0f, dur = 1.1f;
@@ -464,8 +495,7 @@ public class Tramo4Compuerta : MonoBehaviour
         yield return HablaGuia(fraseDialTuyo, false);
         yield return EsperarContinuar();
         Aplaudir(false);
-        yield return HablaGuia(fraseDialUso);
-        yield return EsperarContinuar();
+        yield return Decir(fraseDialUso);
         yield return HablaGuia(fraseDialAyuda);
         yield return EsperarContinuar();
         OcultarDialogo();
@@ -670,7 +700,7 @@ public class Tramo4Compuerta : MonoBehaviour
         yield return new WaitForSeconds(0.6f);
         float enVerde = 0f;
         Slider actual = null;
-        while (enVerde < 1.2f)
+        while (enVerde < 0.4f)
         {
             bool amenazaLista = amenaza <= 0.3f, atencionLista = atencion <= 0.3f, calmaLista = calma >= calmaLlena;
             enVerde = amenazaLista && atencionLista && calmaLista && volumen <= limiteVerde ? enVerde + Time.deltaTime : 0f;
@@ -679,10 +709,11 @@ public class Tramo4Compuerta : MonoBehaviour
             if (siguiente != actual)
             {
                 // terminó una barra: la manito se va, espera un momento y pasa a la siguiente
+                // (después de la última no espera, para que no parezca que se trabó)
                 if (actual != null)
                 {
                     QuitarManito();
-                    yield return new WaitForSeconds(pausaEntreBarras);
+                    if (siguiente != null) yield return new WaitForSeconds(pausaEntreBarras);
                     actual = null;
                     continue;
                 }
@@ -706,6 +737,12 @@ public class Tramo4Compuerta : MonoBehaviour
         if (!activo) return;
         if (premioGirando && premioDial != null) premioDial.transform.Rotate(Vector3.up, velocidadGiroPremio * Time.deltaTime, Space.World);
         CalcularApertura(false);
+    }
+
+    // después de mover la cámara, para que la manito no tiemble al seguir la bolita
+    void LateUpdate()
+    {
+        if (!activo) return;
         ActualizarManito();
     }
 
@@ -730,10 +767,9 @@ public class Tramo4Compuerta : MonoBehaviour
 
         Vector2 pantalla = Vector2.zero;
         float t = Time.time;
-        // apunta hacia abajo; para la interfaz de la derecha (volumen) apunta hacia la derecha
-        // en el mundo (la compuerta) apunta hacia abajo desde arriba del arco, sin taparla
-        manito.localRotation = Quaternion.Euler(0f, 0f, modoManito == ModoManito.Interfaz ? 90f : 0f);
-        // encima de la bolita la manito va un poco más pequeña para caber en celular
+        // en las barras apunta hacia abajo; al volumen y a la compuerta apunta hacia la derecha
+        manito.localRotation = Quaternion.Euler(0f, 0f, modoManito == ModoManito.Barra ? 0f : 90f);
+        // junto a la compuerta la manito va un poco más pequeña para caber en celular
         manito.localScale = Vector3.one * (modoManito == ModoManito.Mundo ? 0.8f : 1f);
         if (modoManito == ModoManito.Interfaz && manitoObjetivoUI != null)
         {
@@ -746,9 +782,11 @@ public class Tramo4Compuerta : MonoBehaviour
         }
         else if (modoManito == ModoManito.Mundo && manitoObjetivoMundo != null && camara != null)
         {
-            Vector3 punto = manitoObjetivoMundo.position;
+            // a la izquierda de la compuerta, a media altura, moviéndose hacia ella
+            Vector3 punto = manitoObjetivoMundo.position - camara.transform.right * separacionManitoCompuerta
+                          + Vector3.up * alturaManitoCompuerta;
             pantalla = camara.WorldToScreenPoint(punto);
-            pantalla.y += Screen.height * (0.015f + 0.015f * Mathf.Sin(t * 5f));
+            pantalla.x -= Screen.height * (0.015f + 0.015f * Mathf.Sin(t * 5f));
         }
         else if (modoManito == ModoManito.Barra && manitoBarra != null && manitoBarra.handleRect != null)
         {
@@ -773,8 +811,8 @@ public class Tramo4Compuerta : MonoBehaviour
     void PrepararUI()
     {
         if (botonContinuar != null) botonContinuar.onClick.AddListener(PulsarContinuar);
-        if (botonA != null) botonA.onClick.AddListener(() => { if (activo && eleccion == 0) eleccion = 1; });
-        if (botonB != null) botonB.onClick.AddListener(() => { if (activo && eleccion == 0) eleccion = 2; });
+        if (botonA != null) botonA.onClick.AddListener(() => { if (activo && eleccion == 0) { eleccion = 1; SonidosCap3.Click(); } });
+        if (botonB != null) botonB.onClick.AddListener(() => { if (activo && eleccion == 0) { eleccion = 2; SonidosCap3.Click(); } });
         if (botonRecibirDial != null) botonRecibirDial.onClick.AddListener(() => { if (activo) dialRecibido = true; });
         if (premioDial != null) premioDial.SetActive(false);
         if (luzPremio != null) luzPremio.gameObject.SetActive(false);
@@ -815,11 +853,11 @@ public class Tramo4Compuerta : MonoBehaviour
     {
         if (g == null) yield break;
         if (mostrar) g.gameObject.SetActive(true);
-        float desde = g.alpha, hasta = mostrar ? 1f : 0f, x = 0f;
-        while (x < 0.35f)
+        float desde = g.alpha, hasta = mostrar ? 1f : 0f, x = 0f, dur = mostrar ? 0.6f : 0.4f;
+        while (x < dur)
         {
             x += Time.deltaTime;
-            g.alpha = Mathf.Lerp(desde, hasta, x / 0.35f);
+            g.alpha = Mathf.Lerp(desde, hasta, Mathf.SmoothStep(0f, 1f, x / dur));
             yield return null;
         }
         g.alpha = hasta;
@@ -881,12 +919,12 @@ public class Tramo4Compuerta : MonoBehaviour
 
     // ---------------------------------------------------------------- cámara
 
-    // mientras la manito señala, la cámara retrocede despacio para mostrar más
-    IEnumerator AlejarCamara(float distancia, float duracion)
+    // la cámara avanza despacio hacia donde mira (sin girar)
+    IEnumerator AcercarCamara(float distancia, float duracion)
     {
         if (camara == null || distancia <= 0f) yield break;
         Vector3 desde = camara.transform.position;
-        Vector3 hasta = desde - camara.transform.forward * distancia;
+        Vector3 hasta = desde + camara.transform.forward * distancia;
         float t = 0f;
         while (t < duracion)
         {
@@ -954,12 +992,21 @@ public class Tramo4Compuerta : MonoBehaviour
         }
     }
 
+    // dice la frase y espera Continuar; si la frase está vacía (se quitó en el Inspector) se salta
+    IEnumerator Decir(string frase, bool gesticular = true)
+    {
+        if (string.IsNullOrWhiteSpace(frase)) yield break;
+        yield return HablaGuia(frase, gesticular);
+        yield return EsperarContinuar();
+    }
+
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
         continuarPulsado = false;
         botonContinuar.transform.localScale = Vector3.one;
         botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
         while (!continuarPulsado) yield return null;
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;

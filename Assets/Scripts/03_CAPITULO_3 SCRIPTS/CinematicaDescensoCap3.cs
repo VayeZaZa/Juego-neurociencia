@@ -17,6 +17,10 @@ using UnityEngine.UI;
 /// </summary>
 public class CinematicaDescensoCap3 : MonoBehaviour
 {
+    [Header("Sonido")]
+    [Tooltip("Música del descenso y del Tramo 1")]
+    public AudioClip musica;
+
     [Header("Personajes")]
     public GameObject avatarHombre;
     public GameObject avatarMujer;
@@ -143,6 +147,7 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     IEnumerator Secuencia()
     {
         // 1. Arriba, en la piel, cámara cerca
+        Musica(musica);
         plataforma.position = puntoArriba.position;
         AplicarAmbiente(0f);
         offsetActual = offsetCamaraInicio;
@@ -320,6 +325,7 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         if (checkContinuar != null) checkContinuar.SetActive(false);
         botonContinuar.transform.localScale = Vector3.one;
         botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
         while (!continuarPulsado) yield return null;
 
         // Check verde con rebote: el botón cambia a su versión verde
@@ -356,8 +362,103 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     /// Pop del botón Continuar: crece poquito y hacia arriba, sin que el borde de abajo baje
     /// (así no se asoma el fondo del panel por debajo).
     /// </summary>
+    /// <summary>El botón Continuar aparece en fundido suave en vez de golpe.</summary>
+    public static IEnumerator FundirBoton(GameObject boton, float duracion)
+    {
+        var grupo = boton.GetComponent<CanvasGroup>();
+        if (grupo == null) grupo = boton.AddComponent<CanvasGroup>();
+        grupo.alpha = 0f;
+        float x = 0f;
+        while (x < duracion && boton.activeInHierarchy)
+        {
+            x += Time.deltaTime;
+            grupo.alpha = Mathf.SmoothStep(0f, 1f, x / duracion);
+            yield return null;
+        }
+        grupo.alpha = 1f;
+    }
+
+    // ---------------------------------------------------------------- sonido del capítulo
+
+    static AudioSource fuenteEfectos;
+
+    /// <summary>Cambia la música con cruce suave. Si se prueba la escena sin pasar por el menú
+    /// (no hay MusicManager), crea uno para que igual suene.</summary>
+    public static void Musica(AudioClip clip)
+    {
+        if (clip == null) return;
+        if (MusicManager.Instance == null)
+        {
+            var go = new GameObject("MusicManager (prueba en editor)");
+            go.SetActive(false);   // así su Awake ya encuentra el AudioSource asignado
+            var fuente = go.AddComponent<AudioSource>();
+            fuente.playOnAwake = false;
+            fuente.volume = 0.6f;
+            var mm = go.AddComponent<MusicManager>();
+            mm.audioSource = fuente;
+            go.SetActive(true);
+        }
+        MusicManager.Instance.CambiarMusica(clip);
+    }
+
+    static AudioSource fuenteUnaVez;
+
+    /// <summary>Apaga suavemente la música en loop y toca esta canción UNA sola vez (sin loop).</summary>
+    public static void MusicaUnaVez(AudioClip clip, float volumen = 0.6f)
+    {
+        if (clip == null) return;
+        if (MusicManager.Instance != null) MusicManager.Instance.DetenerMusica();
+        if (fuenteUnaVez == null)
+        {
+            var go = new GameObject("Musica una vez");
+            fuenteUnaVez = go.AddComponent<AudioSource>();
+            fuenteUnaVez.playOnAwake = false;
+            fuenteUnaVez.spatialBlend = 0f;
+        }
+        fuenteUnaVez.Stop();
+        fuenteUnaVez.loop = false;
+        fuenteUnaVez.clip = clip;
+        fuenteUnaVez.volume = volumen;
+        fuenteUnaVez.Play();
+    }
+
+    /// <summary>Efecto de sonido 2D (se oye igual en cualquier parte de la pantalla).</summary>
+    public static void Sonido(AudioClip clip, float volumen = 1f)
+    {
+        if (clip == null) return;
+        if (fuenteEfectos == null)
+        {
+            var go = new GameObject("Efectos de sonido");
+            fuenteEfectos = go.AddComponent<AudioSource>();
+            fuenteEfectos.playOnAwake = false;
+            fuenteEfectos.spatialBlend = 0f;
+        }
+        fuenteEfectos.PlayOneShot(clip, volumen);
+    }
+
+    /// <summary>Muestra u oculta un panel con fade suave (al ocultar, lo desactiva al final).</summary>
+    public static IEnumerator FundirPanel(GameObject panel, bool mostrar, float duracion)
+    {
+        if (panel == null) yield break;
+        var grupo = panel.GetComponent<CanvasGroup>();
+        if (grupo == null) grupo = panel.AddComponent<CanvasGroup>();
+        float desde = mostrar ? 0f : grupo.alpha, hasta = mostrar ? 1f : 0f;
+        if (mostrar) { grupo.alpha = 0f; panel.SetActive(true); }
+        grupo.blocksRaycasts = mostrar;
+        float x = 0f;
+        while (x < duracion && panel.activeInHierarchy)
+        {
+            x += Time.deltaTime;
+            grupo.alpha = Mathf.Lerp(desde, hasta, Mathf.SmoothStep(0f, 1f, x / duracion));
+            yield return null;
+        }
+        grupo.alpha = hasta;
+        if (!mostrar) { panel.SetActive(false); grupo.alpha = 1f; grupo.blocksRaycasts = true; }
+    }
+
     public static IEnumerator PopBoton(RectTransform rt, float duracion)
     {
+        SonidosCap3.Pop();
         Vector2 inicio = rt.anchoredPosition;
         float alto = rt.rect.height;
         float x = 0f;

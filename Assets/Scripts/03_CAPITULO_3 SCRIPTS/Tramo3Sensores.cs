@@ -39,6 +39,13 @@ public class Tramo3Sensores : MonoBehaviour
         [NonSerialized] public Vector3 posHoja, escalaEstimulo;
     }
 
+    [Header("Sonido")]
+    public AudioClip musica;
+
+    [Header("Ritmo entre escenas")]
+    [Tooltip("Pausa al terminar el tramo, antes de pasar a la siguiente escena")]
+    public float esperaAntesDeCambiar = 2f;
+
     [Header("Personajes")]
     public GameObject avatarHombre;
     public GameObject avatarMujer;
@@ -149,11 +156,11 @@ public class Tramo3Sensores : MonoBehaviour
     [Header("Frases ({o} = o/a según el avatar)")]
     [TextArea] public string fraseBienvenida = "Bienvenid{o} al laboratorio de sensores.";
     [TextArea] public string fraseSensores = "Tu piel tiene sensores distintos. Cada uno despierta con algo diferente.";
-    [TextArea] public string frasePuertas = "Las puertas son sensores: uno nota la presión, otro el calor y el otro las sustancias.";
+    [TextArea] public string frasePuertas = "Estas puertas son los sensores: uno nota la presión, otro el calor y otro ciertas sustancias.";
     [TextArea] public string fraseArrastrar = "¿Podrás identificar cuál puerta reconoce cada señal?";
     [TextArea] public string fraseError = "Ese sensor no reconoce eso. Prueba otra puerta.";
     [TextArea] public string fraseTodos = "Los tres sensores le avisan a esta neurona. Mira cómo se enciende.";
-    [TextArea] public string fraseMedidor = "Esta columna se llena como un vaso. La línea amarilla es el umbral.";
+    [TextArea] public string fraseMedidor = "Esta columna se llena como un vaso. La línea amarilla es el umbral: si el vaso llega ahí, la neurona dispara.";
     [TextArea] public string fraseProbarSuave = "Presiona la piedrita, suavecito.";
     [TextArea] public string fraseSuave = "No llegó a la línea. La neurona no dispara.";
     [TextArea] public string fraseProbarFuerte = "Ahora, más fuerte.";
@@ -168,11 +175,13 @@ public class Tramo3Sensores : MonoBehaviour
     [TextArea] public string fraseVidrio3 = "";
     [TextArea] public string fraseNormal = "La buena noticia: la línea puede volver a subir. Gira la perilla a «normal».";
     [TextArea] public string fraseReajuste = "¡Eso es! Tu cuerpo también puede reajustar su alarma.";
-    [TextArea] public string fraseCierre = "A esa chispa los científicos le llaman potencial de acción.";
-    [TextArea] public string fraseCierre2 = "¡Acabas de construir uno!";
+    [TextArea] public string fraseCierre = "A esa chispa los científicos la llaman potencial de acción.";
+    [TextArea] public string fraseCierre2 = "¡Acabamos de crear una!";
 
     [Header("Tiempos")]
     public float duracionFundido = 1f;
+    [Tooltip("Segundos en negro antes de mostrar el laboratorio")]
+    public float esperaEnNegro = 1f;
     public float velocidadEscritura = 0.035f;
 
     [Header("Al terminar (ej: empezar el Tramo 4)")]
@@ -261,8 +270,10 @@ public class Tramo3Sensores : MonoBehaviour
 
     IEnumerator Secuencia()
     {
-        // 0. Llegada al laboratorio
-        yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
+        CinematicaDescensoCap3.Musica(musica);
+        // 0. Llegada al laboratorio (si el tramo anterior ya dejó la pantalla en negro, no se repite el fundido)
+        if (fundidoNegro == null || fundidoNegro.alpha < 0.99f)
+            yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
         foreach (var g in ocultarAlEmpezar) if (g != null) g.SetActive(false);
         if (escenario != null) escenario.SetActive(true);
         activo = true;
@@ -279,6 +290,8 @@ public class Tramo3Sensores : MonoBehaviour
             camara.gameObject.SetActive(true);
             camara.transform.SetPositionAndRotation(primerPlano.position, primerPlano.rotation);
         }
+        // un momento en negro para que el cambio de lugar no sea de golpe
+        yield return new WaitForSeconds(esperaEnNegro);
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
 
         yield return HablaGuia(fraseBienvenida);
@@ -403,6 +416,10 @@ public class Tramo3Sensores : MonoBehaviour
         yield return HablaGuia(fraseCierre2);
         yield return EsperarContinuar();
         OcultarDialogo();
+        // una pausita antes de irse a negro, para que no sea de golpe
+        yield return new WaitForSeconds(esperaAntesDeCambiar);
+        SonidosCap3.Whoosh();
+        yield return Fundir(fundidoNegro, fundidoNegro != null ? fundidoNegro.alpha : 0f, 1f, duracionFundido);
         if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
 
         Progreso.Marcar(ClaveCompletado);
@@ -429,6 +446,7 @@ public class Tramo3Sensores : MonoBehaviour
             if (resultadoSoltar == 1)
             {
                 // acertó
+                SonidosCap3.Campanita();
                 var p = puertas[tarjeta];
                 p.tarjeta.gameObject.SetActive(false);
                 MostrarBandeja(false);
@@ -559,6 +577,7 @@ public class Tramo3Sensores : MonoBehaviour
 
     IEnumerator AbrirPuerta(Puerta p)
     {
+        SonidosCap3.Puerta();
         p.abierta = true;
         if (p.icono != null) StartCoroutine(Rebote(p.icono, 0.5f, true));
         if (p.estimulo != null)
@@ -657,6 +676,7 @@ public class Tramo3Sensores : MonoBehaviour
     {
         if (chispa == null || chispaInicio == null || chispaFin == null) yield break;
         chispa.gameObject.SetActive(true);
+        SonidosCap3.Chispa();
         Vector3 escala = chispa.transform.localScale;
         float x = 0f, dur = 0.7f;
         while (x < dur)
@@ -701,6 +721,7 @@ public class Tramo3Sensores : MonoBehaviour
             yield return null;
         }
         // aplastón al tocar el piso
+        SonidosCap3.Soltar(fuerza);
         x = 0f;
         float aplasta = Mathf.Lerp(0.12f, 0.35f, fuerza);
         while (x < 0.3f)
@@ -1177,6 +1198,7 @@ public class Tramo3Sensores : MonoBehaviour
         continuarPulsado = false;
         botonContinuar.transform.localScale = Vector3.one;
         botonContinuar.gameObject.SetActive(true);
+        StartCoroutine(CinematicaDescensoCap3.FundirBoton(botonContinuar.gameObject, 0.5f));
         while (!continuarPulsado) yield return null;
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
