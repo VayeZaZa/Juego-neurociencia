@@ -214,7 +214,7 @@ public class DialogoCap2 : MonoBehaviour
         if (textoNombre != null) textoNombre.text = nombre;
         textoDialogo.text = PalabrasResaltadas.Aplicar(Completar(frase));
         textoDialogo.maxVisibleCharacters = 0;
-        textoDialogo.ForceMeshUpdate();
+        AjustarLetra();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
         for (int i = 1; i <= total && !continuarPulsado; i++)
         {
@@ -222,6 +222,20 @@ public class DialogoCap2 : MonoBehaviour
             yield return new WaitForSeconds(velocidadEscritura);
         }
         textoDialogo.maxVisibleCharacters = total;
+    }
+
+    float letraNormal;
+
+    /// Si la frase no cabe en 3 líneas (se cortaría abajo de la pantalla), baja un poco la letra hasta que quepa.
+    void AjustarLetra()
+    {
+        if (letraNormal <= 0f) letraNormal = textoDialogo.fontSize;
+        for (float t = letraNormal; t >= letraNormal * 0.7f; t -= 1f)
+        {
+            textoDialogo.fontSize = t;
+            textoDialogo.ForceMeshUpdate();
+            if (textoDialogo.textInfo.lineCount <= 3) return;
+        }
     }
 
     public IEnumerator EsperarContinuar()

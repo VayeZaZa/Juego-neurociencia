@@ -4,9 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Capítulo 2: pregunta con respuestas sugeridas + «Escribir la mía».
-/// Hay varias opciones listas para tocar; si ninguna le sirve, el jugador toca «Escribir la mía»
-/// y aparece un campo grande para escribir con sus palabras.
+/// Capítulo 2: pregunta con respuestas listas para tocar y, debajo, un campo para escribir la propia.
+/// Usa la misma UI negra de respuestas del guía, sobre un fondo oscurecido para que se lea bien.
 /// Uso: yield return panel.Preguntar("¿…?", new[]{"op 1","op 2","op 3"}); string r = panel.Texto;
 /// </summary>
 public class Cap2PanelEscribir : MonoBehaviour
@@ -15,13 +14,11 @@ public class Cap2PanelEscribir : MonoBehaviour
     [Tooltip("Botones de las respuestas sugeridas")]
     public Button[] opciones;
     public TMP_Text[] textosOpciones;
-    [Tooltip("Botón «Escribir la mía»")]
-    public Button botonEscribir;
-    [Tooltip("Campo donde se escribe (aparece al tocar «Escribir la mía»)")]
+    [Tooltip("Chulito de cada respuesta (se ve al elegirla)")]
+    public GameObject[] checks;
+    [Tooltip("Campo donde se escribe (siempre visible, debajo de las respuestas)")]
     public TMP_InputField campo;
     public Button botonConfirmar;
-    public Sprite spriteNormal;
-    public Sprite spriteElegido;
     public int maximoLetras = 160;
 
     /// <summary>Lo que respondió el jugador (la opción elegida o lo que escribió).</summary>
@@ -43,11 +40,11 @@ public class Cap2PanelEscribir : MonoBehaviour
             int n = i;
             if (opciones[i] != null) opciones[i].onClick.AddListener(() => Elegir(n));
         }
-        if (botonEscribir != null) botonEscribir.onClick.AddListener(() => Elegir(opciones.Length));
         if (botonConfirmar != null) botonConfirmar.onClick.AddListener(Confirmar);
         if (campo != null)
         {
             campo.characterLimit = maximoLetras;
+            campo.onSelect.AddListener(_ => Elegir(opciones.Length));   // al tocar el campo, su respuesta es la escrita
             campo.onValueChanged.AddListener(_ => RevisarConfirmar());
         }
     }
@@ -63,7 +60,7 @@ public class Cap2PanelEscribir : MonoBehaviour
             if (opciones[i] != null) opciones[i].gameObject.SetActive(usada);
             if (usada && i < textosOpciones.Length && textosOpciones[i] != null) textosOpciones[i].text = DialogoCap2.Completar(sugeridas[i]);
         }
-        if (campo != null) { campo.text = ""; campo.gameObject.SetActive(false); }
+        if (campo != null) { campo.text = ""; }
         if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(false);
         Pintar();
         yield return CinematicaDescensoCap3.FundirPanel(gameObject, true, 0.6f);
@@ -75,22 +72,14 @@ public class Cap2PanelEscribir : MonoBehaviour
 
     void Elegir(int i)
     {
-        if (confirmado) return;
+        if (confirmado || elegida == i) return;
         elegida = i;
         SonidosCap3.Click();
         Pintar();
-        Button b = i < opciones.Length ? opciones[i] : botonEscribir;
-        if (b != null) StartCoroutine(DialogoCap2.Rebote(b.transform, 0.22f, 0.06f));
-        bool escribir = i == opciones.Length;
-        if (campo != null)
+        if (i < opciones.Length)
         {
-            if (escribir && !campo.gameObject.activeSelf)
-            {
-                campo.gameObject.SetActive(true);
-                StartCoroutine(CinematicaDescensoCap3.FundirBoton(campo.gameObject, 0.4f));
-            }
-            else if (!escribir) campo.gameObject.SetActive(false);
-            if (escribir) { campo.Select(); campo.ActivateInputField(); }   // en el celular abre el teclado
+            if (opciones[i] != null) StartCoroutine(DialogoCap2.Rebote(opciones[i].transform, 0.22f, 0.06f));
+            if (campo != null) campo.DeactivateInputField();
         }
         RevisarConfirmar();
     }
@@ -127,11 +116,14 @@ public class Cap2PanelEscribir : MonoBehaviour
 
     void Pintar()
     {
-        for (int i = 0; i <= opciones.Length; i++)
+        for (int i = 0; i < opciones.Length; i++)
         {
-            Button b = i < opciones.Length ? opciones[i] : botonEscribir;
-            var img = b != null ? b.GetComponent<Image>() : null;
-            if (img != null) img.sprite = i == elegida && spriteElegido != null ? spriteElegido : spriteNormal;
+            if (i < checks.Length && checks[i] != null) checks[i].SetActive(i == elegida);
+            // las no elegidas bajan un poquito para que se note cuál es la suya
+            var img = opciones[i] != null ? opciones[i].GetComponent<Image>() : null;
+            if (img != null) img.color = elegida < 0 || i == elegida ? Color.white : new Color(1f, 1f, 1f, 0.85f);
         }
+        if (campo != null && campo.image != null)
+            campo.image.color = elegida == opciones.Length || elegida < 0 ? Color.white : new Color(1f, 1f, 1f, 0.85f);
     }
 }
