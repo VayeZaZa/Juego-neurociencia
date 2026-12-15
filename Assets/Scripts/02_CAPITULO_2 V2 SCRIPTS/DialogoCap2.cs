@@ -187,6 +187,15 @@ public class DialogoCap2 : MonoBehaviour
         yield return EsperarContinuar();
     }
 
+    /// <summary>Habla otro personaje (por ejemplo, una voz de la Sala 3) y espera Continuar. No mueve la cámara.</summary>
+    /// etiqueta: nombre ya hecho, con su color y acomodado en la casilla (si no se da, se escribe el nombre normal)
+    public IEnumerator HablaVoz(string nombre, string frase, GameObject etiqueta = null)
+    {
+        if (string.IsNullOrEmpty(frase)) yield break;
+        yield return Escribir(nombre.ToUpper(), frase, etiqueta);
+        yield return EsperarContinuar();
+    }
+
     public void GuiaHablando(bool hablando)
     {
         guiaHabla = hablando;
@@ -202,7 +211,7 @@ public class DialogoCap2 : MonoBehaviour
     public static string Completar(string frase) =>
         frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o");
 
-    IEnumerator Escribir(string nombre, string frase)
+    IEnumerator Escribir(string nombre, string frase, GameObject etiqueta = null)
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
@@ -210,13 +219,27 @@ public class DialogoCap2 : MonoBehaviour
         continuarPulsado = false;
         MostrarContinuar(!sinContinuar);
         sinContinuar = false;
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
-        if (textoNombre != null) textoNombre.text = nombre;
+        bool conVoz = false;
+        if (nombre == "GUÍA" || etiqueta != null) conVoz = VozGuia.Decir(frase); else VozGuia.Callar();
+        PonerNombre(nombre, etiqueta);
         textoDialogo.text = PalabrasResaltadas.Aplicar(Completar(frase));
         textoDialogo.maxVisibleCharacters = 0;
         AjustarLetra();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        if (conVoz)
+        {
+            // el texto aparece al ritmo de la voz
+            float[] cuando = TiemposDeLetras(textoDialogo.textInfo, VozGuia.Marcas, VozGuia.Duracion);
+            int van = 0;
+            while (van < total && !continuarPulsado)
+            {
+                float t = VozGuia.Hablando ? VozGuia.Tiempo : float.MaxValue;
+                while (van < total && cuando[van] <= t) van++;
+                textoDialogo.maxVisibleCharacters = van;
+                yield return null;
+            }
+        }
+        else for (int i = 1; i <= total && !continuarPulsado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -224,7 +247,63 @@ public class DialogoCap2 : MonoBehaviour
         textoDialogo.maxVisibleCharacters = total;
     }
 
-    float letraNormal;
+    /// Segundo en que debe aparecer cada letra. Con marcas, cada palabra empieza cuando la voz la dice;
+    /// sin marcas, se reparte la duración del audio dejando pausas en comas y puntos.
+    public static float[] TiemposDeLetras(TMP_TextInfo info, float[] marcas, float duracion)
+    {
+        int n = info.characterCount;
+        var r = new float[n];
+        var letra = new char[n];
+        int palabras = 0;
+        for (int i = 0; i < n; i++)
+        {
+            letra[i] = info.characterInfo[i].character;
+            if (!char.IsWhiteSpace(letra[i]) && (i == 0 || char.IsWhiteSpace(letra[i - 1]))) palabras++;
+        }
+        if (marcas != null && marcas.Length == palabras)
+        {
+            int i = 0, p = 0;
+            while (i < n)
+            {
+                if (char.IsWhiteSpace(letra[i])) { r[i] = i > 0 ? r[i - 1] : 0f; i++; continue; }
+                int j = i;
+                while (j < n && !char.IsWhiteSpace(letra[j])) j++;
+                float fin = p + 1 < marcas.Length ? marcas[p + 1] : duracion;
+                float paso = Mathf.Min((fin - marcas[p]) / (j - i), 0.075f);
+                for (int k = i; k < j; k++) r[k] = marcas[p] + paso * (k - i);
+                i = j; p++;
+            }
+            return r;
+        }
+        float suma = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            r[i] = suma;
+            suma += ".!?…:".IndexOf(letra[i]) >= 0 ? 8f : letra[i] == ',' || letra[i] == ';' ? 5f : 1f;
+        }
+        float escala = suma > 0f ? duracion * 0.97f / suma : 0f;
+        for (int i = 0; i < n; i++) r[i] *= escala;
+        return r;
+    }
+
+    float letraNormal, letraNombre, anchoNombre;
+    GameObject etiquetaActual;
+
+    /// Los nombres largos (SENSIBILIDAD…) bajan un poco la letra para no salirse de su etiqueta.
+    public void PonerNombre(string nombre, GameObject etiqueta = null)
+    {
+        if (textoNombre == null) return;
+        if (etiquetaActual != null) etiquetaActual.SetActive(false);
+        etiquetaActual = etiqueta;
+        textoNombre.gameObject.SetActive(etiqueta == null);
+        if (etiqueta != null) { etiqueta.SetActive(true); return; }
+        if (letraNombre <= 0f) { letraNombre = textoNombre.fontSize; anchoNombre = textoNombre.GetPreferredValues("GUÍA", 9999f, 9999f).x * 1.7f; }
+        textoNombre.enableAutoSizing = false;
+        textoNombre.fontSize = letraNombre;
+        float ancho = textoNombre.GetPreferredValues(nombre, 9999f, 9999f).x;
+        if (ancho > anchoNombre) textoNombre.fontSize = letraNombre * anchoNombre / ancho;
+        textoNombre.text = nombre;
+    }
 
     /// Si la frase no cabe en 3 líneas (se cortaría abajo de la pantalla), baja un poco la letra hasta que quepa.
     void AjustarLetra()

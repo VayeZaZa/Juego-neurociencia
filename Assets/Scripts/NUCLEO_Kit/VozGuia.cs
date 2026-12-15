@@ -36,6 +36,13 @@ namespace Nucleo
         AudioSource fuente;
         Coroutine apagado;
 
+        /// <summary>Segundos que lleva la frase actual y cuánto dura (para escribir el texto al ritmo de la voz).</summary>
+        public static float Tiempo => instancia != null && instancia.fuente != null ? instancia.fuente.time : 0f;
+        public static float Duracion => instancia != null && instancia.fuente != null && instancia.fuente.clip != null ? instancia.fuente.clip.length : 0f;
+
+        /// <summary>Segundo en que empieza cada palabra de la frase actual (null si el índice no lo trae).</summary>
+        public static float[] Marcas { get; private set; }
+
         /// <summary>True mientras suena una frase.</summary>
         public static bool Hablando => instancia != null && instancia.fuente != null && instancia.fuente.isPlaying;
 
@@ -47,6 +54,7 @@ namespace Nucleo
         public static bool Decir(string frase)
         {
             finUltimaVoz = -1f;
+            Marcas = null;
             if (string.IsNullOrEmpty(frase)) { Detener(); return false; }
             CargarIndice();
             string[] claves;
@@ -54,6 +62,10 @@ namespace Nucleo
             string clave = Progreso.Avatar == 2 ? claves[1] : claves[0];
             var clip = Resources.Load<AudioClip>("Voces/" + clave);
             if (clip == null) { Debug.LogWarning("VozGuia: falta el audio " + clave); Detener(); return false; }
+
+            string marcas = claves[Progreso.Avatar == 2 ? 3 : 2];
+            if (marcas.Length > 0)
+                Marcas = System.Array.ConvertAll(marcas.Split(','), m => float.Parse(m, System.Globalization.CultureInfo.InvariantCulture));
 
             var v = Asegurar();
             if (v.apagado != null) { v.StopCoroutine(v.apagado); v.apagado = null; }
@@ -137,7 +149,7 @@ namespace Nucleo
                 {
                     var partes = linea.TrimEnd('\r').Split('\t');
                     if (partes.Length < 3) continue;
-                    indice[Normalizar(partes[0])] = new[] { carpeta + partes[1], carpeta + partes[2] };
+                    indice[Normalizar(partes[0])] = new[] { carpeta + partes[1], carpeta + partes[2], partes.Length > 3 ? partes[3].Trim() : "", partes.Length > 4 ? partes[4].Trim() : "" };
                 }
             }
         }
