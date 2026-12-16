@@ -46,14 +46,14 @@ public class Cap2Mapa : MonoBehaviour
 
     [Header("Tiempos y textos")]
     [Tooltip("Segundos quietos antes de empezar a caminar")]
-    public float esperaAntesDeSalir = 0.6f;
-    public float duracionViaje = 2.6f;
+    public float esperaAntesDeSalir = 0.4f;
+    public float duracionViaje = 2.2f;
     [Tooltip("Segundos que se quedan en la parada antes de pasar a la sala")]
-    public float esperaAlLlegar = 1.6f;
+    public float esperaAlLlegar = 1.5f;
     [Tooltip("Cuánto tarda el mapa en desvanecerse al final")]
-    public float desvanecer = 1f;
+    public float desvanecer = 0.8f;
     [Tooltip("Respiro en negro entre el mapa y la sala, para que no pase de golpe")]
-    public float pausaEnNegro = 0.7f;
+    public float pausaEnNegro = 0.6f;
     public string textoIda = "Siguiente parada";
     public string textoVuelta = "De vuelta a";
     [Tooltip("Qué tan alto pasa el camino de regreso al palacio")]

@@ -183,7 +183,7 @@ public class Cap2Sala2Ferrari : MonoBehaviour
         "Estaba concentrad{o} y olvidé el dolor.",
         "Iba con prisa y el dolor se fue un rato.",
     };
-    [TextArea] public string fraseGracias = "¡Gracias por contármelo! Lo guardo para más adelante.";
+    [TextArea] public string fraseGracias = "¡Gracias por decírmelo! Lo tendré en cuenta.";
     [TextArea] public string fraseCierre = "La señal no cambió. Cambió la prioridad.";
 
     [Header("Al terminar (Sala 3)")]

@@ -2039,11 +2039,11 @@ MonoBehaviour:
   aro: {fileID: 1715683474}
   chispa: {fileID: 1350048028}
   cuantasChispas: 12
-  esperaAntesDeSalir: 0.6
-  duracionViaje: 2.6
-  esperaAlLlegar: 1.6
-  desvanecer: 1
-  pausaEnNegro: 0.7
+  esperaAntesDeSalir: 0.4
+  duracionViaje: 2.2
+  esperaAlLlegar: 1.5
+  desvanecer: 0.8
+  pausaEnNegro: 0.6
   textoIda: Siguiente parada
   textoVuelta: De vuelta a
   alturaRegreso: 118
@@ -80775,7 +80775,7 @@ MonoBehaviour:
   - "Me lastim\xE9 jugando y lo sent\xED despu\xE9s."
   - "Estaba concentrad{o} y olvid\xE9 el dolor."
   - Iba con prisa y el dolor se fue un rato.
-  fraseGracias: "\xA1Gracias por cont\xE1rmelo! Lo guardo para m\xE1s adelante."
+  fraseGracias: "\xA1Gracias por dec\xEDrmelo! Lo tendr\xE9 en cuenta."
   fraseCierre: "La se\xF1al no cambi\xF3. Cambi\xF3 la prioridad."
   alTerminar:
     m_PersistentCalls:
