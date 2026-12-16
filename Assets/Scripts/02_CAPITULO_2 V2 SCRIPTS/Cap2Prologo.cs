@@ -50,16 +50,16 @@ public class Cap2Prologo : MonoBehaviour
 
     [Header("Frases ({nombre} = nombre, {o} = o/a)")]
     [TextArea] public string fraseSaludo = "¡Hola de nuevo, {nombre}! Bienvenid{o} al palacio de la percepción.";
-    [TextArea] public string frasePalacio = "Aquí las paredes cambian según lo que crees ver. Hoy vamos a descubrir cómo tu cerebro construye lo que sientes.";
-    [TextArea] public string fraseAntesPregunta = "Antes de entrar, quiero saber qué piensas tú.";
+    [TextArea] public string frasePalacio = "Aquí vas a descubrir cómo tu cerebro construye lo que sientes.";
+    [TextArea] public string fraseAntesPregunta = "Primero, quiero saber qué piensas.";
     [TextArea] public string preguntaCreencia = "¿El dolor mide exactamente el daño de tu cuerpo?";
     public string creenciaA = "Sí, mide exactamente el daño.";
     public string creenciaB = "No siempre.";
-    [TextArea] public string fraseAntesCatastrofismo = "Una pregunta más, para conocerte mejor.";
-    [TextArea] public string preguntaCatastrofismo = "Cuando te duele, ¿te cuesta dejar de pensar que es algo grave?";
+    [TextArea] public string fraseAntesCatastrofismo = "";
+    [TextArea] public string preguntaCatastrofismo = "Cuando algo te duele... ¿te cuesta dejar de pensar que puede ser grave?";
     public string catastrofismoA = "Sí, me pasa seguido.";
     public string catastrofismoB = "No, casi nunca.";
-    [TextArea] public string fraseCierre = "Gracias por contarme. No hay respuestas malas: vamos a descubrirlo juntos.";
+    [TextArea] public string fraseCierre = "¡Gracias por contarme! Vamos a averiguarlo.";
 
     [Header("Al terminar (empezar la Sala 1)")]
     public UnityEvent alTerminar;

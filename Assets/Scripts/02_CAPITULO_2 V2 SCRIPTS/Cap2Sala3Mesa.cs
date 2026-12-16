@@ -99,25 +99,23 @@ public class Cap2Sala3Mesa : MonoBehaviour
     [TextArea] public string[] frasesInicio =
     {
         "Bienvenid{o} a la sala de juntas. Aquí se decide cuánto te duele algo.",
-        "En esta mesa se sientan seis voces que viven en ti. Ninguna es mala: todas quieren cuidarte.",
-        "Toca a cada una para conocerla.",
+        "Estas seis voces viven en ti. Toca cada una para conocerla.",
     };
     [TextArea] public string[] frasesPalabras =
     {
-        "Ya las conoces. Pero hay algo más que se sienta en esta mesa: las palabras que escuchas.",
-        "Si alguien te dice «tienes la espalda de una persona de ochenta años», Miedo y Memoria no lo olvidan.",
-        "¿A ti te han dicho algo así sobre tu dolor? Piénsalo un momento.",
+        "Las palabras que escuchas también se sientan en esta mesa.",
+        "Por ejemplo: “¡Uy, tienes la espalda de una persona de ochenta años!”",
     };
-    [TextArea] public string fraseBarras = "Ahora mueve cada barra hacia la voz que más reconoces en ti. ¡No hay respuestas malas!";
+    [TextArea] public string fraseBarras = "Mueve cada barra hacia la voz que más reconoces en ti.";
     [TextArea] public string[] frasesMiedo =
     {
-        "La sala se puso oscura y pequeña. Así se siente el mundo cuando Miedo y Memoria hablan más fuerte.",
-        "¿Te has sentido así algún día? Le pasa a mucha gente, y puede cambiar.",
+        "La sala se puso oscura: Miedo y Memoria pesan más.",
+        "¿Te has sentido así? Le pasa a mucha gente, y puede cambiar.",
     };
-    [TextArea] public string fraseMotivacion = "¡Mira cuánta luz! Cuando Motivación y Atención pesan más, el dolor ocupa menos espacio.";
-    [TextArea] public string fraseOtro = "Hoy cada voz encontró su lugar en la mesa. Por eso la sala quedó tranquila.";
-    [TextArea] public string fraseResultado = "Por eso un mismo golpe puede doler distinto cada día: depende de qué voz pesa más.";
-    [TextArea] public string fraseEscuchar = "No tienes que callar a ninguna. Puedes aprender a escucharlas de otra manera.";
+    [TextArea] public string fraseMotivacion = "¡Mira cuánta luz! Motivación y Atención pesan más.";
+    [TextArea] public string fraseOtro = "¡Qué tranquila quedó la sala! Hoy las voces están en equilibrio.";
+    [TextArea] public string fraseResultado = "";
+    [TextArea] public string fraseEscuchar = "";
     [TextArea] public string fraseCierre = "Ninguna voz sobra. Lo que cambia es el peso.";
 
     [Header("Al terminar (Sala 4)")]
@@ -219,7 +217,7 @@ public class Cap2Sala3Mesa : MonoBehaviour
             MostrarPersonajes(false);   // en primera persona
             activa = true;
             D.PonerCamara(puntoCamaraInicio);
-        });
+        }, 3);
         yield return D.MoverCamara(puntoCamaraMesa, duracionEntrada);
         foreach (var f in frasesInicio) yield return D.Guia(f);
 
@@ -311,7 +309,7 @@ public class Cap2Sala3Mesa : MonoBehaviour
             var p = PlanoDeVoz(i);
             yield return D.MoverCamara(p.position, p.rotation, 1.2f);
             hablando = i;
-            yield return D.HablaVoz(voces[i].nombre, voces[i].frase, voces[i].etiquetaNombre);
+            yield return D.HablaVozYSigue(voces[i].nombre, voces[i].frase, voces[i].etiquetaNombre);
             hablando = -1;
             for (int j = 0; j < voces.Length; j++) { alfaMeta[j] = 1f; brilloMeta[j] = 0f; }
             yield return D.OcultarDialogo();
@@ -577,9 +575,7 @@ public class Cap2Sala3Mesa : MonoBehaviour
         StartCoroutine(DialogoCap2.PopSuave(bannerFrase.transform, 0.9f));
         yield return DialogoCap2.Fundir(bannerFrase, 0f, 1f, 0.6f);
         bannerFrase.blocksRaycasts = false;
-        D.GuiaHablando(true);
-        yield return new WaitForSeconds(Mathf.Max(3.5f, fraseCierre.Length * 0.065f));
-        D.GuiaHablando(false);
+        yield return D.LeerBanner(fraseCierre);
         yield return new WaitForSeconds(0.5f);
         yield return DialogoCap2.Fundir(bannerFrase, 1f, 0f, 0.6f);
         bannerFrase.gameObject.SetActive(false);

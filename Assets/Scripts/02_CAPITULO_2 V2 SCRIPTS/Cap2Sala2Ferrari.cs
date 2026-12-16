@@ -151,39 +151,39 @@ public class Cap2Sala2Ferrari : MonoBehaviour
 
     [Header("Frases (Excel: Sala 2)")]
     [TextArea] public string fraseInicio = "Bienvenid{o} al sendero. Aquí vas a vivir la misma escena dos veces.";
-    [TextArea] public string fraseImagina = "Imagina que caminas por aquí, tranquil{o}. Yo te acompaño con mi voz.";
+    [TextArea] public string fraseImagina = "Imagina que caminas por aquí, tranquilamente...";
     public string etiquetaPasada1 = "Imaginando…";
     [TextArea] public string preguntaDecision = "¡Viene un Ferrari! ¿Qué haces?";
     public string opcionA = "Me detengo y me protejo el tobillo.";
     public string opcionB = "Sigo avanzando hasta ponerme a salvo.";
-    [TextArea] public string respuestaA = "Detenerte no es un error. Es lo que hace tu cuerpo cuando ya no siente peligro. ¿Y si el Ferrari siguiera ahí?";
-    [TextArea] public string respuestaB = "¡Te pusiste a salvo! Tu tobillo seguía torcido, pero para tu cerebro lo más importante era escapar. Eso no es fuerza de voluntad.";
-    [TextArea] public string fraseTrasCorrerA = "¿Lo notaste? Con el Ferrari cerca, tu cerebro decidió que el tobillo podía esperar.";
+    [TextArea] public string respuestaA = "Detenerte no es un error. Pero ¿y si el Ferrari siguiera ahí?";
+    [TextArea] public string respuestaB = "¡Te pusiste a salvo! No fue fuerza de voluntad: tu cerebro eligió lo más urgente.";
+    [TextArea] public string fraseTrasCorrerA = "¿Lo notaste? Para tu cerebro, el tobillo podía esperar.";
     public string tituloFallo = "¡Uy! El Ferrari fue más rápido";
-    [TextArea] public string textoFallo = "Tranquil{o}, es solo una escena imaginada. Nadie salió herido… ¡ni el Ferrari!";
+    [TextArea] public string textoFallo = "Tranquil{o}, nadie salió herido… ¡ni el Ferrari!";
     public string textoBotonReintentar = "Reintentar";
-    [TextArea] public string frasePasada2 = "Ahora, la misma escena, pero sin el Ferrari.";
+    [TextArea] public string frasePasada2 = "Ahora, el mismo sendero, sin el Ferrari.";
     public string etiquetaPasada2 = "Otra vez, sin Ferrari";
-    [TextArea] public string fraseGuia = "¿Te fijaste? Con el Ferrari, el tobillo casi no te dolió mientras corrías. Sin el Ferrari, te dolió mucho más.";
-    [TextArea] public string fraseComparar = "El tobillo mandó la misma señal las dos veces. La señal no cambió: cambió la prioridad.";
-    [TextArea] public string preguntaCambio = "¿Qué cambió entre la escena con Ferrari y la escena sin Ferrari?";
+    [TextArea] public string fraseGuia = "¿Te fijaste? Con el Ferrari, el tobillo casi no te dolió mientras corrías.";
+    [TextArea] public string fraseComparar = "Sin el Ferrari te dolió más, pero la señal del tobillo era la misma.";
+    [TextArea] public string preguntaCambio = "¿Qué cambió entre las dos escenas?";
     public string[] opcionesCambio =
     {
         "Lo urgente era ponerme a salvo.",
         "La señal fue igual, el dolor no.",
         "Mi cerebro eligió lo más importante.",
     };
-    [TextArea] public string fraseAmpliacion = "Cuando hay algo más urgente, tu cerebro puede bajar el dolor unos segundos. Cuando pasa la urgencia, el dolor vuelve.";
-    [TextArea] public string fraseDosis = "Pero un dolor que dura mucho tiempo es diferente: no se trata de aguantar y correr, sino de avanzar poco a poco.";
-    [TextArea] public string fraseRecuerdo = "Ahora piensa en ti.";
-    [TextArea] public string preguntaRecuerdo = "¿Te ha pasado algo similar? Algo te dolía, pero en ese momento casi no lo notaste.";
+    [TextArea] public string fraseAmpliacion = "Si hay algo urgente, tu cerebro puede bajar el dolor unos segundos.";
+    [TextArea] public string fraseDosis = "";
+    [TextArea] public string fraseRecuerdo = "";
+    [TextArea] public string preguntaRecuerdo = "¿Te ha pasado? Algo te dolía y casi no lo notaste.";
     public string[] opcionesRecuerdo =
     {
         "Me lastimé jugando y lo sentí después.",
         "Estaba concentrad{o} y olvidé el dolor.",
         "Iba con prisa y el dolor se fue un rato.",
     };
-    [TextArea] public string fraseGracias = "¡Gracias por contármelo! Lo voy a guardar, porque más adelante lo vamos a usar.";
+    [TextArea] public string fraseGracias = "¡Gracias por contármelo! Lo guardo para más adelante.";
     [TextArea] public string fraseCierre = "La señal no cambió. Cambió la prioridad.";
 
     [Header("Al terminar (Sala 3)")]
@@ -303,7 +303,7 @@ public class Cap2Sala2Ferrari : MonoBehaviour
             D.PonerCamara(puntoCamaraInicio);
             D.ColocarPersonajes(puntoPersonajes, separacionPersonajes, null, null);
             if (D.guia != null) D.guia.gameObject.SetActive(true);
-        });
+        }, 2);
         yield return D.MoverCamara(puntoCamaraGeneral, duracionEntrada);
         D.UsarPlanos(puntoCamaraGeneral);
         yield return D.Guia(fraseInicio);
@@ -338,7 +338,7 @@ public class Cap2Sala2Ferrari : MonoBehaviour
 
         if (panelEscribir != null)
         {
-            yield return panelEscribir.Preguntar(preguntaCambio, opcionesCambio);
+            yield return panelEscribir.Preguntar(preguntaCambio, opcionesCambio, conVoz: true);
             PlayerPrefs.SetString(ClaveCambio, panelEscribir.Texto);
             PlayerPrefs.Save();
         }
@@ -350,7 +350,7 @@ public class Cap2Sala2Ferrari : MonoBehaviour
         if (panelEscribir != null)
         {
             yield return D.OcultarDialogo();
-            yield return panelEscribir.Preguntar(preguntaRecuerdo, opcionesRecuerdo);
+            yield return panelEscribir.Preguntar(preguntaRecuerdo, opcionesRecuerdo, conVoz: true);
             PlayerPrefs.SetString(ClaveRecuerdo, panelEscribir.Texto);
             PlayerPrefs.Save();
         }
@@ -627,7 +627,9 @@ public class Cap2Sala2Ferrari : MonoBehaviour
         StartCoroutine(DialogoCap2.PopSuave(panelReintentar.transform.GetChild(panelReintentar.transform.childCount - 1), 0.7f));
         yield return DialogoCap2.Fundir(panelReintentar, 0f, 1f, 0.35f);
         panelReintentar.blocksRaycasts = true;
+        VozGuia.Decir(textoFallo);
         while (!reintentar) yield return null;
+        VozGuia.Callar();
         if (botonReintentar != null) yield return DialogoCap2.Rebote(botonReintentar.transform, 0.25f);
         panelReintentar.blocksRaycasts = false;
         // el panel se queda hasta que la pantalla esté en negro (EntrarAImaginacion lo quita)
@@ -1285,8 +1287,9 @@ public class Cap2Sala2Ferrari : MonoBehaviour
             Barra(barraTiempo, 1f);
             panelDecision.gameObject.SetActive(true);
             panelDecision.blocksRaycasts = true;
+            VozGuia.Decir(preguntaDecision);
         }
-        else panelDecision.blocksRaycasts = false;
+        else { panelDecision.blocksRaycasts = false; VozGuia.Callar(); }
         float x = 0f, dur = mostrar ? 0.35f : 0.3f, a0 = panelDecision.alpha;
         while (x < dur)
         {
@@ -1444,9 +1447,7 @@ public class Cap2Sala2Ferrari : MonoBehaviour
         StartCoroutine(DialogoCap2.PopSuave(bannerFrase.transform, 0.9f));
         yield return DialogoCap2.Fundir(bannerFrase, 0f, 1f, 0.6f);
         bannerFrase.blocksRaycasts = false;
-        D.GuiaHablando(true);
-        yield return new WaitForSeconds(Mathf.Max(3.5f, fraseCierre.Length * 0.065f));
-        D.GuiaHablando(false);
+        yield return D.LeerBanner(fraseCierre);
         yield return new WaitForSeconds(0.5f);
         yield return DialogoCap2.Fundir(bannerFrase, 1f, 0f, 0.6f);
         bannerFrase.gameObject.SetActive(false);

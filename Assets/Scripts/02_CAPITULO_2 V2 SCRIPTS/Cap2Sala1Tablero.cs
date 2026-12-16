@@ -60,8 +60,8 @@ public class Cap2Sala1Tablero : MonoBehaviour
     public float tiempoBanner = 3.5f;
 
     [Header("Frases (Excel: Sala 1)")]
-    [TextArea] public string fraseInicio = "El cerebro no copia el mundo; lo interpreta.";
-    [TextArea] public string fraseValidacion = "Antes de seguir: lo que vas a ver le pasa a todas las personas. No es un error tuyo; así funciona el cerebro de todos.";
+    [TextArea] public string fraseInicio = "El cerebro no copia el mundo: lo interpreta.";
+    [TextArea] public string fraseValidacion = "Algo importante... Lo que vas a ver le pasa a todo el mundo. ¡Así funcionan todos los cerebros!";
     [TextArea] public string fraseMirar = "Mira las casillas A y B del tablero.";
     [TextArea] public string pregunta = "¿Qué ves en las casillas A y B?";
     public string opcionA = "Son del mismo color.";
@@ -70,11 +70,11 @@ public class Cap2Sala1Tablero : MonoBehaviour
     public string preguntaConfianza = "¿Qué tan segur{o} estás?";
     [TextArea] public string fraseFiltro = "Ahora pon el filtro: tapa todo menos A y B.";
     public string textoBotonFiltro = "Poner el filtro";
-    [TextArea] public string respuestaA = "Poco frecuente. Aun así, mira el filtro: tu sistema tuvo que trabajar para llegar ahí. ¿Seguirías apostando lo mismo?";
-    [TextArea] public string respuestaB = "Parecía lógico. Justamente ese es el punto: la percepción puede parecer certera y aun así construirse.";
-    [TextArea] public string fraseMuySeguro = "Estabas muy segur{o}, y aun así las dos casillas son iguales. Esa seguridad también la construyó tu cerebro.";
-    [TextArea] public string fraseConDudas = "Tenías tus dudas, y está bien: mirar con curiosidad ayuda a ver cómo trabaja tu cerebro.";
-    [TextArea] public string fraseQuitarFiltro = "Fíjate: aunque ya sabes que son iguales, B sigue pareciendo más clara. La percepción no se derrota: se observa.";
+    [TextArea] public string respuestaA = "¡Muy poco frecuente! Aun así, tu cerebro tuvo que trabajar para verlo.";
+    [TextArea] public string respuestaB = "¡Parecía lógico! Pero algo puede sentirse muy cierto y no ser así.";
+    [TextArea] public string fraseMuySeguro = "Estabas muy segur{o}... ¡y son exactamente del mismo color!";
+    [TextArea] public string fraseConDudas = "¡Qué bueno que dudaste! Así descubres cómo trabaja tu cerebro.";
+    [TextArea] public string fraseQuitarFiltro = "";
     [TextArea] public string fraseCierre = "El cerebro elige la interpretación más lógica, no siempre la más exacta.";
     [Tooltip("Desde qué confianza se considera «muy segur{o}» (1 a 5)")]
     [Range(1, 5)] public int confianzaAlta = 4;
@@ -154,7 +154,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
             DialogoCap2.ReproducirYa(D.AnimJugador, D.animIdleJugador);
             DialogoCap2.ReproducirYa(D.animGuia, D.animIdleGuia);
             if (tablero != null) tablero.AplicarFiltro(0f);
-        });
+        }, 1);
         yield return D.MoverCamara(puntoCamaraGeneral, duracionEntrada);
         D.UsarPlanos(puntoCamaraGeneral);
         yield return D.Guia(fraseInicio);
@@ -176,7 +176,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
         if (tablero != null) StartCoroutine(tablero.SenalarLetras());
         if (!string.IsNullOrEmpty(animSenalar) && D.animGuia != null && D.animGuia.isActiveAndEnabled) StartCoroutine(Senalar());
         yield return D.Guia(fraseMirar);
-        yield return D.Preguntar(pregunta, opcionA, opcionB, alLado: true);
+        yield return D.Preguntar(pregunta, opcionA, opcionB, alLado: true, conVoz: true);
         int eleccion = D.Respuesta;   // 0 = mismo color, 1 = A más oscuro
 
         // Confianza del 1 al 5: el ancla
@@ -185,7 +185,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
         int confianza = 3;
         if (panelConfianza != null)
         {
-            yield return panelConfianza.Preguntar(preguntaConfianza);
+            yield return panelConfianza.Preguntar(preguntaConfianza, conVoz: true);
             confianza = panelConfianza.Valor;
         }
         Progreso.GuardarNumero(ClaveEleccion, eleccion + 1);
@@ -272,6 +272,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
             if (graficoManito != null) { colorManito = graficoManito.color; var c = colorManito; c.a = 0f; graficoManito.color = c; }
             manitoFiltro.gameObject.SetActive(true);
         }
+        VozGuia.Decir(fraseFiltro);
         float t = 0f, entrada = 0.8f;
         while (!filtroPulsado)
         {
@@ -318,10 +319,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
         bannerFrase.blocksRaycasts = false;
         // el guía la dice (sin cuadro de diálogo, para que la frase no salga dos veces):
         // el banner se queda el tiempo de leerla con calma
-        D.GuiaHablando(true);
-        float lectura = Mathf.Max(3.5f, fraseCierre.Length * 0.065f);
-        yield return new WaitForSeconds(lectura);
-        D.GuiaHablando(false);
+        yield return D.LeerBanner(fraseCierre);
         yield return new WaitForSeconds(0.5f);
         yield return DialogoCap2.Fundir(bannerFrase, 1f, 0f, 0.6f);
     }

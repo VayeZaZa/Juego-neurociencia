@@ -9,10 +9,13 @@ using UnityEngine.UI;
 /// Pantalla final del Capítulo 3. Sobre el fundido negro aparecen, uno tras otro:
 /// «CAPÍTULO 3 FINALIZADO», tres estrellitas, los 4 logros (uno por tramo)
 /// y el botón «Guardar y volver», que guarda el progreso y vuelve al menú.
-/// Se conecta al «Al Terminar» del Tramo 4.
+/// Se conecta al «Al Terminar» del Tramo 4. El Capítulo 2 usa la misma pantalla con capitulo = 2.
 /// </summary>
 public class FinCapitulo3 : MonoBehaviour
 {
+    [Tooltip("Capítulo que se marca como completado al guardar")]
+    public int capitulo = 3;
+
     [Header("Pantalla")]
     [Tooltip("Raíz de la pantalla final: fondo negro y todo lo demás")]
     public CanvasGroup pantalla;
@@ -126,7 +129,7 @@ public class FinCapitulo3 : MonoBehaviour
     {
         if (saliendo) return;
         saliendo = true;
-        Progreso.CompletarCapitulo(3);
+        Progreso.CompletarCapitulo(capitulo);
         PlayerPrefs.Save();
         StartCoroutine(Salir());
     }

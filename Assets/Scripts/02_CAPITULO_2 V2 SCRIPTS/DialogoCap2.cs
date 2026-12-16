@@ -24,6 +24,7 @@ public class DialogoCap2 : MonoBehaviour
     public string animAlegreJugador = "Excited";
     public string animIdleGuia = "Fishing Idle";
     public string animSaludoGuia = "Greeting";
+    public string animAplaudirGuia = "Clapping";
     [Tooltip("Al quedar de pie: cuánto se gira el guía hacia la cámara (0 = mira al jugador, 1 = mira a la cámara)")]
     [Range(0f, 1f)] public float aperturaGuia = 0.5f;
     [Tooltip("Cuánto se gira el jugador hacia la cámara (bajo = mira al guía)")]
@@ -85,6 +86,8 @@ public class DialogoCap2 : MonoBehaviour
     [Header("Fundido")]
     public CanvasGroup fundidoNegro;
     public float duracionFundido = 0.8f;
+    [Tooltip("Mapa que sale al pasar de una sala a otra (vacío = solo el negro)")]
+    public Cap2Mapa mapa;
     [Tooltip("Segundos en negro entre una escena y otra")]
     public float esperaEnNegro = 0.6f;
 
@@ -196,6 +199,44 @@ public class DialogoCap2 : MonoBehaviour
         yield return EsperarContinuar();
     }
 
+    /// <summary>Igual que HablaVoz, pero sin botón: cuando termina de hablar, sigue solo.</summary>
+    public IEnumerator HablaVozYSigue(string nombre, string frase, GameObject etiqueta = null)
+    {
+        if (string.IsNullOrEmpty(frase)) yield break;
+        sinContinuar = true;
+        float inicio = Time.time;
+        yield return Escribir(nombre.ToUpper(), frase, etiqueta);
+        yield return TerminarDeLeer(frase, inicio);
+    }
+
+    /// <summary>El guía dice algo corto y sigue solo, sin botón Continuar (para no cortar el juego).</summary>
+    public IEnumerator GuiaYSigue(string frase)
+    {
+        float inicio = Time.time;
+        yield return GuiaSinContinuar(frase);
+        yield return TerminarDeLeer(frase, inicio);
+    }
+
+    /// Espera a que acabe la voz y un respiro; si la frase no tiene voz, el tiempo de leerla con calma.
+    IEnumerator TerminarDeLeer(string frase, float inicio)
+    {
+        if (string.IsNullOrEmpty(frase)) yield break;
+        if (VozGuia.Hablando) yield return VozGuia.EsperarFin();
+        else while (Time.time - inicio < 1.2f + frase.Length * 0.065f) yield return null;
+        yield return new WaitForSeconds(0.8f);
+    }
+
+    /// <summary>El guía lee en voz alta la frase de un letrero (sin cuadro de diálogo). Espera lo que dure la voz
+    /// o el tiempo de leerla con calma, lo que sea más largo.</summary>
+    public IEnumerator LeerBanner(string frase, float minimo = 3.5f, bool gesticula = true)
+    {
+        float espera = Mathf.Max(minimo, frase.Length * 0.065f);
+        if (VozGuia.Decir(frase)) espera = Mathf.Max(espera, VozGuia.Duracion + 0.5f);
+        if (gesticula) GuiaHablando(true);
+        yield return new WaitForSeconds(espera);
+        if (gesticula) GuiaHablando(false);
+    }
+
     public void GuiaHablando(bool hablando)
     {
         guiaHabla = hablando;
@@ -205,7 +246,22 @@ public class DialogoCap2 : MonoBehaviour
 
     public void GuiaAplaude(bool si)
     {
-        if (animGuia != null && animGuia.isActiveAndEnabled && TieneParametro(animGuia, "Aplaudir")) animGuia.SetBool("Aplaudir", si);
+        bool antes = guiaAplaude;
+        guiaAplaude = si;
+        if (animGuia == null || !animGuia.isActiveAndEnabled) return;
+        if (si) animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.3f);
+        else if (antes) animGuia.CrossFadeInFixedTime(animIdleGuia, 0.4f);
+    }
+
+    bool guiaAplaude;
+
+    /// El clip de aplaudir vuelve solo a idle al terminar: mientras deba aplaudir, se repite antes de que acabe.
+    void SeguirAplaudiendo()
+    {
+        if (!guiaAplaude || animGuia == null || !animGuia.isActiveAndEnabled || animGuia.IsInTransition(0)) return;
+        var estado = animGuia.GetCurrentAnimatorStateInfo(0);
+        if (!estado.IsName(animAplaudirGuia)) animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.25f);
+        else if (estado.normalizedTime > 0.8f) animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.15f, 0, 0f);
     }
 
     public static string Completar(string frase) =>
@@ -356,8 +412,9 @@ public class DialogoCap2 : MonoBehaviour
     // ---------------------------------------------------------------- preguntas de 2 opciones
 
     /// <summary>Muestra la pregunta con sus dos opciones; deja la elegida en Respuesta.
-    /// alLado = true: sale a la derecha de la pantalla, para no tapar lo que hay que mirar (ej. el tablero).</summary>
-    public IEnumerator Preguntar(string pregunta, string opcionA, string opcionB, bool alLado = false)
+    /// alLado = true: sale a la derecha de la pantalla, para no tapar lo que hay que mirar (ej. el tablero).
+    /// conVoz = true: el guía la dice al salir el panel (cuando no la acaba de decir en el diálogo).</summary>
+    public IEnumerator Preguntar(string pregunta, string opcionA, string opcionB, bool alLado = false, bool conVoz = false)
     {
         yield return OcultarDialogo();
         actual = alLado && preguntasAlLado != null && preguntasAlLado.panel != null ? preguntasAlLado : centro;
@@ -373,8 +430,10 @@ public class DialogoCap2 : MonoBehaviour
             if (i < actual.checks.Length && actual.checks[i] != null) actual.checks[i].SetActive(false);
         }
         if (actual.confirmar != null) actual.confirmar.gameObject.SetActive(false);
+        if (conVoz) VozGuia.Decir(pregunta);
         yield return CinematicaDescensoCap3.FundirPanel(actual.panel, true, 0.6f);
         while (!confirmado) yield return null;
+        VozGuia.Callar();
         if (actual.confirmar != null) yield return Rebote(actual.confirmar.transform, 0.25f);
         yield return CinematicaDescensoCap3.FundirPanel(actual.panel, false, 0.4f);
         enPregunta = false;   // la siguiente frase vuelve al plano general
@@ -403,7 +462,8 @@ public class DialogoCap2 : MonoBehaviour
     // ---------------------------------------------------------------- escenas y cámara
 
     /// <summary>Fundido a negro, prepara la nueva escena (cámara, personajes…) y vuelve del negro.</summary>
-    public IEnumerator CambiarEscena(System.Action preparar)
+    /// viaje: si se da, en el negro sale el mapa y las cabecitas van a esa parada (1 tablero … 5 de vuelta al palacio).
+    public IEnumerator CambiarEscena(System.Action preparar, int viaje = 0)
     {
         yield return OcultarDialogo();
         if (fundidoNegro != null && fundidoNegro.alpha < 0.99f)
@@ -415,6 +475,7 @@ public class DialogoCap2 : MonoBehaviour
         if (fundidoNegro != null) fundidoNegro.blocksRaycasts = true;   // en negro no se puede tocar nada
         preparar?.Invoke();
         yield return null;   // un cuadro para que todo quede en su lugar antes de mostrarlo
+        if (viaje > 0 && mapa != null) yield return mapa.Viajar(viaje);
         yield return Fundir(fundidoNegro, 1f, 0f, duracionFundido);
         if (fundidoNegro != null) fundidoNegro.blocksRaycasts = false;
     }
@@ -511,6 +572,8 @@ public class DialogoCap2 : MonoBehaviour
         float t2 = t * t, t3 = t2 * t;
         return 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
     }
+
+    void Update() { SeguirAplaudiendo(); }
 
     void LateUpdate()
     {
@@ -710,16 +773,30 @@ public class DialogoCap2 : MonoBehaviour
     }
 
     /// <summary>Jugador y guía caminan juntos de un punto a otro (con la animación de caminar) y quedan en idle.</summary>
-    public IEnumerator CaminarJuntos(Vector3 jugadorDesde, Vector3 jugadorHasta, Vector3 guiaDesde, Vector3 guiaHasta, float velocidad)
+    /// arranque: segundos que tardan en girar y tomar velocidad (0 = ya vienen caminando, como al entrar desde el negro).
+    /// ritmo: velocidad de los pasos (sube junto con la velocidad, para que no patinen).
+    public IEnumerator CaminarJuntos(Vector3 jugadorDesde, Vector3 jugadorHasta, Vector3 guiaDesde, Vector3 guiaHasta, float velocidad, float arranque = 0f, float ritmo = 1f)
     {
         Levantar(Jugador); Levantar(guia != null ? guia.gameObject : null);
         float dist = Mathf.Max(Vector3.Distance(jugadorDesde, jugadorHasta), Vector3.Distance(guiaDesde, guiaHasta));
         float dur = dist / Mathf.Max(0.1f, velocidad);
-        if (Jugador != null) { Jugador.transform.position = jugadorDesde; Jugador.transform.rotation = Plano(jugadorHasta - jugadorDesde); }
-        if (guia != null) { guia.position = guiaDesde; guia.rotation = Plano(guiaHasta - guiaDesde); }
+        bool suave = arranque > 0.01f;
+        Quaternion jGiro = Plano(jugadorHasta - jugadorDesde), gGiro = Plano(guiaHasta - guiaDesde);
+        Quaternion jGiro0 = suave && Jugador != null ? Jugador.transform.rotation : jGiro, gGiro0 = suave && guia != null ? guia.rotation : gGiro;
+        if (Jugador != null) { Jugador.transform.position = jugadorDesde; Jugador.transform.rotation = jGiro0; }
+        if (guia != null) { guia.position = guiaDesde; guia.rotation = gGiro0; }
         if (AnimJugador != null && AnimJugador.isActiveAndEnabled && TieneParametro(AnimJugador, "Walking")) AnimJugador.SetBool("Walking", true);
-        ReproducirYa(AnimJugador, "Walking");
-        ReproducirYa(animGuia, "Walking");
+        if (suave)
+        {
+            // del idle a caminar mezclando las dos animaciones
+            if (AnimJugador != null && AnimJugador.isActiveAndEnabled) AnimJugador.CrossFadeInFixedTime("Walking", arranque * 0.6f);
+            if (animGuia != null && animGuia.isActiveAndEnabled) animGuia.CrossFadeInFixedTime("Walking", arranque * 0.6f);
+        }
+        else
+        {
+            ReproducirYa(AnimJugador, "Walking");
+            ReproducirYa(animGuia, "Walking");
+        }
         // camina parejo y en el último tramo va frenando despacito (no para en seco)
         float frenado = Mathf.Min(1.4f, dur);
         float tParejo = Mathf.Max(0f, dur - frenado * 0.5f);   // tiempo a velocidad normal
@@ -727,10 +804,24 @@ public class DialogoCap2 : MonoBehaviour
         float vNorm = 1f / Mathf.Max(0.001f, tParejo + frenado * 0.5f); // avance (0..1) por segundo
         bool aIdle = false;
         Animator animJ = AnimJugador;
-        float x = 0f;
+        float x = 0f, reloj = 0f;
         while (x < total)
         {
-            x += Time.deltaTime;
+            reloj += Time.deltaTime;
+            // al arrancar toman velocidad de a poco, mientras giran hacia donde van
+            x = !suave ? reloj : reloj < arranque ? reloj * reloj / (2f * arranque) : reloj - arranque * 0.5f;
+            if (suave && reloj < arranque * 1.2f)
+            {
+                float giro = Mathf.SmoothStep(0f, 1f, reloj / arranque);
+                if (Jugador != null) Jugador.transform.rotation = Quaternion.Slerp(jGiro0, jGiro, giro);
+                if (guia != null) guia.rotation = Quaternion.Slerp(gGiro0, gGiro, giro);
+            }
+            if (x <= tParejo)
+            {
+                float paso = suave ? Mathf.Lerp(0.7f, ritmo, reloj / arranque) : ritmo;
+                if (animJ != null) animJ.speed = paso;
+                if (animGuia != null) animGuia.speed = paso;
+            }
             float k;
             if (x <= tParejo) k = x * vNorm;
             else
@@ -738,7 +829,7 @@ public class DialogoCap2 : MonoBehaviour
                 float u = Mathf.Clamp01((x - tParejo) / frenado);
                 k = (tParejo + frenado * (u - 0.5f * u * u)) * vNorm;
                 // los pasos se hacen más lentos al frenar y luego pasa suave a quieto
-                float vel = Mathf.Lerp(1f, 0.75f, u);
+                float vel = Mathf.Lerp(ritmo, 0.75f, u);
                 if (animJ != null) animJ.speed = vel;
                 if (animGuia != null) animGuia.speed = vel;
                 // pasa a quieto solo cuando ya casi no avanza (si no, se ven patinando)

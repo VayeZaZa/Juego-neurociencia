@@ -57,6 +57,11 @@ namespace Nucleo
                 // Capítulo 2
                 "Cap2_EstacionSeleccionada", "Cap2_CompletadoTotal", "Cap2_LenteObtenido",
                 "Cap2_RecuerdoDolor", "Cap2_ReflexionEstacion4",
+                "Cap2v2_Prologo_Visto", "Cap2v2_Creencia", "Cap2v2_CatastrofismoAlto",
+                "Cap2v2_Sala1_Eleccion", "Cap2v2_Sala1_Confianza", "Cap2v2_Sala1_Completada",
+                "Cap2v2_Sala2_Decision", "Cap2v2_Sala2_QueCambio", "Cap2v2_Sala2_Completada",
+                "Cap2v2_Sala3_Barras", "Cap2v2_Sala3_Completada",
+                "Cap2v2_Sala4_Idea", "Cap2v2_Sala4_Completada", "Cap2v2_MiFrase", "Cap2v2_Amenaza",
                 // Capítulo 3
                 "Cap3_IntroVista", "Cap3_Prediccion", "Cap3_Tramo1_Completado", "Cap3_Tramo2_Completado", "Cap3_Tramo3_Completado",
                 "Cap3_Tramo4_Completado", "Cap3_Tramo4_Prediccion", "Cap3_PerillaDesbloqueada", "Cap3_DialObtenido"

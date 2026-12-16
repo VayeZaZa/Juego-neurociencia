@@ -14,7 +14,8 @@ public class CambiarEscena : MonoBehaviour
         // Jugador que ya escribió su nombre: va directo a su capítulo.
         string escena = "01_SeleccionAvatar";
         if (Nucleo.Progreso.HayJugadorGuardado())
-            escena = Nucleo.Progreso.CapituloCompletado(1) ? "07_Capitulo_2" : "02_Capitulo_1";
+            escena = Nucleo.Progreso.CapituloCompletado(2) ? "08_Capitulo_3"
+                   : Nucleo.Progreso.CapituloCompletado(1) ? "07_Capitulo_2_v2" : "02_Capitulo_1";
 
         StartCoroutine(FadeYCambiar(escena));
     }

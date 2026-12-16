@@ -419,6 +419,6 @@ public class CinematicaFinal : MonoBehaviour
         // Capítulo 1 terminado: "Explorar" llevará directo al capítulo 2.
         Nucleo.Progreso.CompletarCapitulo(1);
 
-        SceneManager.LoadScene("07_Capitulo_2");
+        SceneManager.LoadScene("07_Capitulo_2_v2");
     }
 }

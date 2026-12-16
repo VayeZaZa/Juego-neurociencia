@@ -35,15 +35,18 @@ public class Cap2PanelConfianza : MonoBehaviour
         // justo cuando se muestra por primera vez; si se apagara, nunca se vería (era el bug).
     }
 
-    public IEnumerator Preguntar(string pregunta)
+    /// conVoz: el guía dice la pregunta al salir el panel (cuando no la acaba de decir en el diálogo).
+    public IEnumerator Preguntar(string pregunta, bool conVoz = false)
     {
         Valor = 0;
         confirmado = false;
         if (textoPregunta != null) textoPregunta.text = DialogoCap2.Completar(pregunta);
         Pintar();
         if (botonConfirmar != null) botonConfirmar.gameObject.SetActive(false);
+        if (conVoz) Nucleo.VozGuia.Decir(pregunta);
         yield return CinematicaDescensoCap3.FundirPanel(gameObject, true, 0.6f);
         while (!confirmado) yield return null;
+        Nucleo.VozGuia.Callar();
         if (botonConfirmar != null) yield return DialogoCap2.Rebote(botonConfirmar.transform, 0.25f);
         yield return CinematicaDescensoCap3.FundirPanel(gameObject, false, 0.4f);
     }

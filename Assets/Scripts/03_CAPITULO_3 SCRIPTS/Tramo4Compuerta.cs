@@ -425,6 +425,7 @@ public class Tramo4Compuerta : MonoBehaviour
         if (animJugador != null && animJugador.HasState(0, Animator.StringToHash(animCelebrarJugador)))
             animJugador.CrossFade(animCelebrarJugador, 0.2f);
         Aplaudir(true);
+        StartCoroutine(DejarDeAplaudir());
         StartCoroutine(AcercarCamara(acercarAlCelebrar, segundosCelebrar + 6f));
         yield return new WaitForSeconds(segundosCelebrar);
 
@@ -520,11 +521,38 @@ public class Tramo4Compuerta : MonoBehaviour
         if (luzPremio != null) luzPremio.gameObject.SetActive(false);
     }
 
+    Coroutine aplauso;
+
+    /// Cuando el jugador termina su baile, el guía deja de aplaudir (aunque ya esté la pantalla final).
+    IEnumerator DejarDeAplaudir()
+    {
+        yield return new WaitForSeconds(0.5f);
+        while (animJugador != null && animJugador.isActiveAndEnabled && animJugador.GetCurrentAnimatorStateInfo(0).IsName(animCelebrarJugador)
+               && animJugador.GetCurrentAnimatorStateInfo(0).normalizedTime < 0.97f) yield return null;
+        Aplaudir(false);
+    }
+
     void Aplaudir(bool si)
     {
+        if (aplauso != null) { StopCoroutine(aplauso); aplauso = null; }
         if (animGuia == null || !animGuia.isActiveAndEnabled) return;
-        if (si && animGuia.HasState(0, Animator.StringToHash(animAplaudirGuia))) animGuia.CrossFade(animAplaudirGuia, 0.15f);
+        if (si && animGuia.HasState(0, Animator.StringToHash(animAplaudirGuia))) aplauso = StartCoroutine(SeguirAplaudiendo());
         else if (!si) animGuia.CrossFade(animIdleGuia, 0.25f);
+    }
+
+    /// El clip de aplaudir vuelve solo a idle al terminar: se repite antes de que acabe.
+    IEnumerator SeguirAplaudiendo()
+    {
+        animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.25f);
+        while (true)
+        {
+            yield return null;
+            if (animGuia == null || !animGuia.isActiveAndEnabled) yield break;
+            if (animGuia.IsInTransition(0)) continue;
+            var estado = animGuia.GetCurrentAnimatorStateInfo(0);
+            if (!estado.IsName(animAplaudirGuia)) animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.25f);
+            else if (estado.normalizedTime > 0.8f) animGuia.CrossFadeInFixedTime(animAplaudirGuia, 0.15f, 0, 0f);
+        }
     }
 
     static IEnumerator LatidoBoton(Transform boton)
