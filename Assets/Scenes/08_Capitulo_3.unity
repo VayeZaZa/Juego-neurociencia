@@ -30798,6 +30798,12 @@ MonoBehaviour:
   - texto: Dial
     color: {r: 0.8, g: 0.7, b: 1, a: 1}
     negrita: 0
+  - texto: receptores del dolor
+    color: {r: 1, g: 0.91, b: 0.64, a: 1}
+    negrita: 0
+  - texto: nociceptores
+    color: {r: 1, g: 0.91, b: 0.64, a: 1}
+    negrita: 0
 --- !u!1 &655993609
 GameObject:
   m_ObjectHideFlags: 0
@@ -46906,7 +46912,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 276.97598, y: -60.94065}
+  m_AnchoredPosition: {x: 230.89865, y: -60.94065}
   m_SizeDelta: {x: 212.7536, y: 115.6891}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283456007
@@ -64216,6 +64222,8 @@ MonoBehaviour:
   frasePerilla: "Esta perilla te acompa\xF1ar\xE1 en lo que viene."
   fraseLogro: "\xA1Lo lograste, {nombre}! Aprendiste a bajarle el volumen a tu alarma."
   fraseLogro2: Y por eso te has ganado algo muy especial...
+  vozPanelDial: "\xA1Has ganado el Dial! Ahora sabes que la se\xF1al del dolor se
+    puede subir o bajar."
   fraseDialTuyo: "\xA1El Dial ahora es tuyo! Con \xE9l puedes bajarle el volumen
     a la alarma, sin apagarla."
   fraseDialUso: 
@@ -70376,6 +70384,11 @@ MonoBehaviour:
     calor y otro ciertas sustancias."
   fraseArrastrar: "\xBFPodr\xE1s identificar cu\xE1l puerta reconoce cada se\xF1al?"
   fraseError: Ese sensor no reconoce eso. Prueba otra puerta.
+  fraseComoSeLlaman: "\xBFSabes c\xF3mo se llaman estos sensores? Mucha gente les
+    dice receptores del dolor."
+  fraseNociceptores: "\xA1Y ah\xED est\xE1 el error! Su verdadero nombre es nociceptores."
+  fraseAvisan: Ellos avisan de un posible peligro... Pero ellos solos no crean el
+    dolor.
   fraseTodos: "Los tres sensores le avisan a esta neurona. Mira c\xF3mo se enciende."
   fraseMedidor: "Esta columna se llena como un vaso. La l\xEDnea amarilla es el umbral:
     si el vaso llega ah\xED, la neurona dispara."

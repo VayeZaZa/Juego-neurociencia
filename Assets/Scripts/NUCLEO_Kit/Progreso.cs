@@ -64,7 +64,9 @@ namespace Nucleo
                 "Cap2v2_Sala4_Idea", "Cap2v2_Sala4_Completada", "Cap2v2_MiFrase", "Cap2v2_Amenaza",
                 // Capítulo 3
                 "Cap3_IntroVista", "Cap3_Prediccion", "Cap3_Tramo1_Completado", "Cap3_Tramo2_Completado", "Cap3_Tramo3_Completado",
-                "Cap3_Tramo4_Completado", "Cap3_Tramo4_Prediccion", "Cap3_PerillaDesbloqueada", "Cap3_DialObtenido"
+                "Cap3_Tramo4_Completado", "Cap3_Tramo4_Prediccion", "Cap3_PerillaDesbloqueada", "Cap3_DialObtenido",
+                // Capítulo 4
+                "Cap4_Creencia", "Cap4_Sala1_Completada"
             };
             foreach (string clave in claves) PlayerPrefs.DeleteKey(clave);
 

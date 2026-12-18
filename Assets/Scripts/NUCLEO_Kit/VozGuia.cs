@@ -19,19 +19,16 @@ namespace Nucleo
             set { PlayerPrefs.SetFloat("VolumenVoz", Mathf.Clamp01(value)); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Modo automático (para el futuro ajuste): los diálogos pasan solos al terminar la voz.</summary>
+        /// <summary>Modo automático (el normal): los diálogos pasan solos, ver RitmoDialogo. Apagado (para el futuro
+        /// menú de ajustes): botón Continuar en todas las frases.</summary>
         public static bool ModoAutomatico
         {
-            get => PlayerPrefs.GetInt("DialogoAutomatico", 0) == 1;
+            get => PlayerPrefs.GetInt("DialogoAutomatico", 1) == 1;
             set { PlayerPrefs.SetInt("DialogoAutomatico", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Segundos que espera el modo automático después de que el guía termina de hablar.</summary>
-        public const float PausaAutomatica = 1f;
-
         static VozGuia instancia;
         static Dictionary<string, string[]> indice;
-        static float finUltimaVoz = -1f;     // momento (tiempo real) en que termina la voz actual
 
         AudioSource fuente;
         Coroutine apagado;
@@ -46,14 +43,9 @@ namespace Nucleo
         /// <summary>True mientras suena una frase.</summary>
         public static bool Hablando => instancia != null && instancia.fuente != null && instancia.fuente.isPlaying;
 
-        /// <summary>Para el modo automático: ya terminó de hablar y pasó la pausa.</summary>
-        public static bool ListoParaAvanzar =>
-            ModoAutomatico && !Hablando && finUltimaVoz >= 0f && Time.unscaledTime >= finUltimaVoz + PausaAutomatica;
-
         /// <summary>Busca la voz de esta frase y la reproduce. Devuelve false si la frase no tiene voz.</summary>
         public static bool Decir(string frase)
         {
-            finUltimaVoz = -1f;
             Marcas = null;
             if (string.IsNullOrEmpty(frase)) { Detener(); return false; }
             CargarIndice();
@@ -73,14 +65,12 @@ namespace Nucleo
             v.fuente.clip = clip;
             v.fuente.volume = Volumen;
             v.fuente.Play();
-            finUltimaVoz = Time.unscaledTime + clip.length;
             return true;
         }
 
         /// <summary>Calla al guía con un fundido muy corto (sin golpe).</summary>
         public static void Callar(float duracion = 0.15f)
         {
-            finUltimaVoz = -1f;
             if (instancia == null || !instancia.fuente.isPlaying) return;
             if (instancia.apagado != null) instancia.StopCoroutine(instancia.apagado);
             instancia.apagado = instancia.StartCoroutine(instancia.Apagar(duracion));

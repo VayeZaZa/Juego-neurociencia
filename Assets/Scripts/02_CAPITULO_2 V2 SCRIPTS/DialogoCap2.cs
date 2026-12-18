@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Capítulo 2 (versión 2.0): diálogo, preguntas, personajes, cámara y fundidos compartidos por todas las salas.
 /// Va UNO en la escena (objeto «CONTROLADORES CAP 2/Dialogo»). Las salas lo usan así:
-///   yield return D.Guia("frase");            // el guía habla (con voz) y espera Continuar
+///   yield return D.Guia("frase");            // el guía habla (con voz) y sigue solo (RitmoDialogo: Continuar solo sale si se pide con PedirBoton)
 ///   yield return D.Preguntar("¿…?", "A", "B"); int r = D.Respuesta;   // 0 = A, 1 = B
 /// En las frases: {nombre} = nombre del jugador, {o} = o/a según el avatar (ej: «segur{o}»).
 /// </summary>
@@ -96,6 +96,9 @@ public class DialogoCap2 : MonoBehaviour
     public GameObject Jugador { get; private set; }
     public Animator AnimJugador { get; private set; }
 
+    /// <summary>Temblor de la cámara (0 = quieta, 1 = la casa se sacude).</summary>
+    [System.NonSerialized] public float sacudida;
+
     bool continuarPulsado, confirmado, sinContinuar;
     PanelPreguntas centro, actual;
 
@@ -147,7 +150,8 @@ public class DialogoCap2 : MonoBehaviour
 
     // ---------------------------------------------------------------- hablar
 
-    /// <summary>El guía dice la frase (con su voz) y espera Continuar. Si la frase está vacía, no hace nada.</summary>
+    /// <summary>El guía dice la frase (con su voz) y sigue solo; si se pidió botón (RitmoDialogo.PedirBoton), espera Continuar.
+    /// Si la frase está vacía, no hace nada.</summary>
     public IEnumerator Guia(string frase, bool saludo = false)
     {
         if (string.IsNullOrEmpty(frase)) yield break;
@@ -223,7 +227,7 @@ public class DialogoCap2 : MonoBehaviour
         if (string.IsNullOrEmpty(frase)) yield break;
         if (VozGuia.Hablando) yield return VozGuia.EsperarFin();
         else while (Time.time - inicio < 1.2f + frase.Length * 0.065f) yield return null;
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(RitmoDialogo.Pausa);
     }
 
     /// <summary>El guía lee en voz alta la frase de un letrero (sin cuadro de diálogo). Espera lo que dure la voz
@@ -271,12 +275,12 @@ public class DialogoCap2 : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
-        MostrarContinuar(!sinContinuar);
+        MostrarContinuar(!sinContinuar && !RitmoDialogo.Automatico);
         sinContinuar = false;
         bool conVoz = false;
         if (nombre == "GUÍA" || etiqueta != null) conVoz = VozGuia.Decir(frase); else VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         PonerNombre(nombre, etiqueta);
         textoDialogo.text = PalabrasResaltadas.Aplicar(Completar(frase));
         textoDialogo.maxVisibleCharacters = 0;
@@ -287,7 +291,7 @@ public class DialogoCap2 : MonoBehaviour
             // el texto aparece al ritmo de la voz
             float[] cuando = TiemposDeLetras(textoDialogo.textInfo, VozGuia.Marcas, VozGuia.Duracion);
             int van = 0;
-            while (van < total && !continuarPulsado)
+            while (van < total && !continuarPulsado && !RitmoDialogo.Saltado)
             {
                 float t = VozGuia.Hablando ? VozGuia.Tiempo : float.MaxValue;
                 while (van < total && cuando[van] <= t) van++;
@@ -295,7 +299,7 @@ public class DialogoCap2 : MonoBehaviour
                 yield return null;
             }
         }
-        else for (int i = 1; i <= total && !continuarPulsado; i++)
+        else for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -376,10 +380,16 @@ public class DialogoCap2 : MonoBehaviour
     public IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
-        // Modo automático (ajuste futuro): pasa solo cuando el guía termina de hablar
-        while (!continuarPulsado && !VozGuia.ListoParaAvanzar) yield return null;
+        RitmoDialogo.Llamar(botonContinuar);
+        while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;
@@ -597,6 +607,12 @@ public class DialogoCap2 : MonoBehaviour
             float t = Time.time;
             pos += baseRot * new Vector3(Mathf.Sin(t * 0.37f), Mathf.Sin(t * 0.53f + 1f) * 0.6f, 0f) * balanceo;
             rot = baseRot * Quaternion.Euler(Mathf.Sin(t * 0.41f + 2f) * balanceo * 6f, Mathf.Sin(t * 0.29f) * balanceo * 8f, 0f);
+        }
+        if (sacudida > 0.001f)
+        {
+            float t = Time.time;
+            pos += baseRot * new Vector3(Mathf.Sin(t * 19f), Mathf.Sin(t * 23f + 1f), 0f) * 0.1f * sacudida;
+            rot *= Quaternion.Euler(Mathf.Sin(t * 21f) * 0.3f * sacudida, 0f, Mathf.Sin(t * 17f + 2f) * 0.5f * sacudida);
         }
         camara.transform.SetPositionAndRotation(pos, rot);
     }
@@ -859,12 +875,22 @@ public class DialogoCap2 : MonoBehaviour
     /// <summary>Gira suave a los dos para que se miren (abiertos hacia la cámara).</summary>
     /// refCamara: dónde va a quedar la cámara (si aún se está moviendo). El guía se abre más hacia
     /// la cámara (aperturaGuia) y el jugador menos, para que se note que lo mira a él.
-    public IEnumerator Encarar(float duracion = 0.6f, Transform refCamara = null)
+    /// guiaPorDerecha: se voltean dando pasitos y por su lado derecho (la duración la pone la animación).
+    public IEnumerator Encarar(float duracion = 0.6f, Transform refCamara = null, bool guiaPorDerecha = false)
     {
         if (Jugador == null || guia == null) yield break;
         Quaternion j0 = Jugador.transform.rotation, g0 = guia.rotation;
         MirarA(Jugador.transform, null, guia, aperturaJugador, refCamara); MirarA(guia, null, Jugador.transform, aperturaGuia, refCamara);
         Quaternion j1 = Jugador.transform.rotation, g1 = guia.rotation;
+        if (guiaPorDerecha)
+        {
+            Jugador.transform.rotation = j0; guia.rotation = g0;
+            int faltan = 2;
+            StartCoroutine(GirarConPasos(guia, animGuia, animIdleGuia, g1, 0f, () => faltan--));
+            StartCoroutine(GirarConPasos(Jugador.transform, AnimJugador, animIdleJugador, j1, 0.3f, () => faltan--));
+            while (faltan > 0) yield return null;
+            yield break;
+        }
         float x = 0f;
         while (x < duracion)
         {
@@ -874,6 +900,32 @@ public class DialogoCap2 : MonoBehaviour
             guia.rotation = Quaternion.Slerp(g0, g1, k);
             yield return null;
         }
+    }
+
+    // cuánto ha girado el cuerpo en la animación «Right Turn» (grados, en 20 partes iguales): así los pies no patinan
+    static readonly float[] vueltaDerecha = { 0, 6, 12, 17, 24, 31, 40, 50, 62, 73, 85, 96, 107, 118, 128, 137, 146, 153, 160, 167, 175 };
+    static float Vuelta(float u) { float p = Mathf.Clamp01(u) * 20f; int i = Mathf.Min(19, (int)p); return Mathf.Lerp(vueltaDerecha[i], vueltaDerecha[i + 1], p - i); }
+
+    /// Se voltea dando pasitos, por su derecha. Arranca y termina suave.
+    IEnumerator GirarConPasos(Transform t, Animator a, string idle, Quaternion fin, float espera, System.Action alFinal)
+    {
+        if (espera > 0f) yield return new WaitForSeconds(espera);
+        Quaternion ini = t.rotation;
+        float grados = Mathf.Repeat(fin.eulerAngles.y - ini.eulerAngles.y, 360f);
+        bool pasos = grados > 25f && grados < 290f && a != null && a.isActiveAndEnabled && a.HasState(0, Animator.StringToHash("Right Turn"));
+        const float ritmo = 1.25f, largoClip = 2.533f;
+        float parte = Mathf.Clamp(grados / 175f, 0.6f, 1f), dur = pasos ? largoClip * parte / ritmo : 0.9f;
+        if (pasos) { a.speed = ritmo; a.CrossFadeInFixedTime("Right Turn", 0.25f, 0, 0f); }
+        bool quieto = false;
+        for (float x = 0f; x < dur; x += Time.deltaTime)
+        {
+            float u = x / dur, suave = Mathf.SmoothStep(0f, 1f, u);
+            t.rotation = pasos ? Quaternion.Euler(0f, ini.eulerAngles.y + grados * Mathf.Lerp(suave, Vuelta(u * parte) / Vuelta(parte), 0.35f), 0f) : Quaternion.Slerp(ini, fin, suave);
+            if (pasos && !quieto && u > 0.86f) { quieto = true; a.speed = 1f; a.CrossFadeInFixedTime(idle, 0.5f); }
+            yield return null;
+        }
+        t.rotation = fin;
+        alFinal();
     }
 
     static Quaternion Plano(Vector3 dir) { dir.y = 0f; return dir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(dir) : Quaternion.identity; }

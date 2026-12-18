@@ -70,3 +70,7 @@ Hoy recorriste todo el viaje de una señal... desde tus nervios, por la médula,
 Y descubriste algo muy valioso: tu alarma se puede ajustar.	t4_despedida2	t4_despedida2
 En el próximo capítulo seguiremos este viaje... ¡Te espero!	t4_despedida3	t4_despedida3
 ¡Ahí vamos!	c0_vamos	c0_vamos
+¡Has ganado el Dial! Ahora sabes que la señal del dolor se puede subir o bajar.	t4_panelDial	t4_panelDial
+¿Sabes cómo se llaman estos sensores? Mucha gente les dice receptores del dolor.	t3_comoSeLlaman	t3_comoSeLlaman
+¡Y ahí está el error! Su verdadero nombre es nociceptores.	t3_nociceptores	t3_nociceptores
+Ellos avisan de un posible peligro... Pero ellos solos no crean el dolor.	t3_avisan	t3_avisan

@@ -307,19 +307,20 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
         bool conBoton = !sinContinuar;
         sinContinuar = false;
-        MostrarContinuar(conBoton);
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
+        MostrarContinuar(conBoton && !RitmoDialogo.Automatico);   // en automático sale al terminar, y solo si hace falta
+        bool conVoz = nombre == "GUÍA" && VozGuia.Decir(frase);
+        if (!conVoz) VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         if (textoNombre != null) textoNombre.text = nombre;
         string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador));
         textoDialogo.text = texto;
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -330,10 +331,16 @@ public class CinematicaDescensoCap3 : MonoBehaviour
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        // si la frase se dijo sin Continuar, aparece ahora
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
+        RitmoDialogo.Llamar(botonContinuar);
         while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
 
         // Check verde con rebote: el botón cambia a su versión verde
         // (no se desactiva el botón para que Unity no lo oscurezca; PulsarContinuar ya ignora clics extra)

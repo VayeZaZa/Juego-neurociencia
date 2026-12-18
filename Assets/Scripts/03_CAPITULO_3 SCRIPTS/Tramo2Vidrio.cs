@@ -13,6 +13,7 @@ using UnityEngine.UI;
 ///    y los pulsos suben rápido hasta la cabeza. La barra de alarma sube y el ambiente se tiñe de rojo.
 /// 2. Decisión: A "Retiro el vidrio" / B "Intento seguir y aguantar" (B no castiga: la alarma sigue alta y se vuelve a preguntar).
 /// 3. Minijuego: primer plano del pie; mantener presionado el vidrio y arrastrarlo hacia arriba.
+///    Con un solo toque también sale (no se dice, pero así nadie se queda atascado).
 ///    La barra NO premia la velocidad: mientras el vidrio sigue, se queda alta; al quitarlo baja poco a poco.
 /// 4. Todo vuelve de rojo a azul (reposo) y el Guía deja la pregunta del capítulo 4.
 /// Se inicia con Iniciar() (evento "Al Terminar" del Tramo 1).
@@ -205,6 +206,7 @@ public class Tramo2Vidrio : MonoBehaviour
     // minijuego
     bool sacando, agarrado, vidrioFuera;
     float subidaVidrio, ultimoToque, pantallaInicio;
+    bool saleSolo;
     Vector3 localVidrio;
     Color colorEtiquetaGuia = Color.white;
     HorizontalAlignmentOptions alineacionEtiquetaGuia = HorizontalAlignmentOptions.Left;
@@ -516,7 +518,7 @@ public class Tramo2Vidrio : MonoBehaviour
     IEnumerator SacarVidrio()
     {
         vidrioFuera = false;
-        agarrado = false;
+        agarrado = saleSolo = false;
         subidaVidrio = 0f;
         if (vidrioPie != null) vidrioPie.gameObject.SetActive(true);
         MostrarManito(true);
@@ -533,7 +535,7 @@ public class Tramo2Vidrio : MonoBehaviour
         if (puntero == null || vidrioPie == null || camara == null) return;
         Vector2 pos = puntero.position.ReadValue();
 
-        if (!agarrado && puntero.press.wasPressedThisFrame && TocaVidrio(pos))
+        if (!agarrado && !saleSolo && puntero.press.wasPressedThisFrame && TocaVidrio(pos))
         {
             agarrado = true;
             pantallaInicio = pos.y - subidaVidrio / MetrosPorPixel();
@@ -547,19 +549,19 @@ public class Tramo2Vidrio : MonoBehaviour
                 subidaVidrio = Mathf.Clamp((pos.y - pantallaInicio) * MetrosPorPixel(), 0f, distanciaSacar);
                 if (subidaVidrio >= distanciaSacar) { vidrioFuera = true; agarrado = false; }
             }
-            else agarrado = false;
+            else { agarrado = false; saleSolo = true; }   // un toque, o soltarlo a medias: termina de salir solo
         }
-        else if (subidaVidrio > 0f)
+        else if (saleSolo)
         {
-            // Si lo suelta a medias, el vidrio vuelve despacito a su sitio
-            subidaVidrio = Mathf.MoveTowards(subidaVidrio, 0f, distanciaSacar * 1.2f * Time.deltaTime);
+            subidaVidrio = Mathf.MoveTowards(subidaVidrio, distanciaSacar, distanciaSacar * 2.2f * Time.deltaTime);
+            if (subidaVidrio >= distanciaSacar) vidrioFuera = true;
         }
 
         // Un temblorcito mientras está agarrado (cuesta un poquito sacarlo)
-        Vector3 temblor = agarrado ? camara.transform.right * (0.01f * Mathf.Sin(Time.time * 40f)) : Vector3.zero;
+        Vector3 temblor = agarrado || saleSolo ? camara.transform.right * (0.01f * Mathf.Sin(Time.time * 40f)) : Vector3.zero;
         vidrioPie.position = BaseVidrio() + camara.transform.up * subidaVidrio + temblor;
 
-        if (!agarrado && manitoArrastre != null && !manitoArrastre.gameObject.activeSelf && Time.time - ultimoToque > esperaAyuda)
+        if (!agarrado && !saleSolo && manitoArrastre != null && !manitoArrastre.gameObject.activeSelf && Time.time - ultimoToque > esperaAyuda)
             MostrarManito(true);
     }
 
@@ -887,12 +889,13 @@ public class Tramo2Vidrio : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
         bool conBoton = !sinContinuar;
         sinContinuar = false;
-        MostrarContinuar(conBoton);
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
+        MostrarContinuar(conBoton && !RitmoDialogo.Automatico);   // en automático sale al terminar, y solo si hace falta
+        bool conVoz = nombre == "GUÍA" && VozGuia.Decir(frase);
+        if (!conVoz) VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         if (textoNombre != null)
         {
             textoNombre.text = nombre;
@@ -907,7 +910,7 @@ public class Tramo2Vidrio : MonoBehaviour
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -918,10 +921,16 @@ public class Tramo2Vidrio : MonoBehaviour
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        // si la frase se dijo sin Continuar, aparece ahora
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
+        RitmoDialogo.Llamar(botonContinuar);
         while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;

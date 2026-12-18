@@ -43,7 +43,11 @@ public class Cap2Cierre : MonoBehaviour
 
     [Header("Frases")]
     [TextArea] public string fraseLogro = "¡Volvimos al palacio, {nombre}! Ahora miras tu dolor con otros ojos.";
+    [Tooltip("El guía lee en voz alta lo que dice el panel del premio (sin cuadro de diálogo)")]
+    [TextArea] public string vozPanel = "¡Has ganado la Lente! Tu dolor es real, aunque no siempre signifique daño.";
     [TextArea] public string fraseTuya = "¡La Lente ahora es tuya! Te muestra cuánta amenaza sientes al moverte.";
+    [Tooltip("Para qué sirve el premio")]
+    [TextArea] public string fraseUso = "Úsala cuando un movimiento te dé miedo. Te ayuda a mirarlo con calma.";
     [TextArea] public string frasePrueba = "Vamos a probarla. Piensa en un movimiento que te cueste mucho.";
     [TextArea] public string preguntaAmenaza = "¿Cuánta amenaza sientes hoy en ese movimiento?";
     [TextArea] public string respuestaBaja = "¡Qué bien! Ya se siente más seguro.";
@@ -149,8 +153,9 @@ public class Cap2Cierre : MonoBehaviour
     /// Cuando el jugador termina su baile, el guía deja de aplaudir (aunque ya esté la pantalla final).
     IEnumerator DejarDeAplaudir()
     {
-        yield return new WaitForSeconds(0.5f);
         var a = D.AnimJugador;
+        // el cambio al baile tarda un poco: primero se espera a que de verdad empiece
+        for (float x = 0f; x < 4f && a != null && a.isActiveAndEnabled && !a.GetCurrentAnimatorStateInfo(0).IsName(animCelebrar); x += Time.deltaTime) yield return null;
         while (a != null && a.isActiveAndEnabled && a.GetCurrentAnimatorStateInfo(0).IsName(animCelebrar) && a.GetCurrentAnimatorStateInfo(0).normalizedTime < 0.97f) yield return null;
         D.GuiaAplaude(false);
     }
@@ -179,6 +184,7 @@ public class Cap2Cierre : MonoBehaviour
         D.GuiaAplaude(false);
 
         recibido = false;
+        Nucleo.VozGuia.Decir(vozPanel);
         yield return DialogoCap2.Fundir(panelLogro, 0f, 1f, 0.5f);
         panelLogro.interactable = panelLogro.blocksRaycasts = true;
         float t = 0f;
@@ -188,6 +194,7 @@ public class Cap2Cierre : MonoBehaviour
             botonRecibir.transform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(t * 4f));
             yield return null;
         }
+        Nucleo.VozGuia.Callar();
         SonidosCap3.Click();
         botonRecibir.transform.localScale = Vector3.one;
         if (spriteBotonRecibido != null) botonRecibir.GetComponent<Image>().sprite = spriteBotonRecibido;
@@ -201,6 +208,7 @@ public class Cap2Cierre : MonoBehaviour
         D.GuiaAplaude(true);
         yield return D.Guia(fraseTuya);
         D.GuiaAplaude(false);
+        yield return D.Guia(fraseUso);
         yield return D.OcultarDialogo();
 
         // se guarda suavemente

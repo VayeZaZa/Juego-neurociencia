@@ -80768,7 +80768,8 @@ MonoBehaviour:
   - "La se\xF1al fue igual, el dolor no."
   - "Mi cerebro eligi\xF3 lo m\xE1s importante."
   fraseAmpliacion: Si hay algo urgente, tu cerebro puede bajar el dolor unos segundos.
-  fraseDosis: 
+  fraseDosis: "Con un dolor de mucho tiempo es distinto: ah\xED ayuda m\xE1s avanzar
+    poquito a poco."
   fraseRecuerdo: 
   preguntaRecuerdo: "\xBFTe ha pasado? Algo te dol\xEDa y casi no lo notaste."
   opcionesRecuerdo:
@@ -137007,7 +137008,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 276.97598, y: -60.94065}
+  m_AnchoredPosition: {x: 230.89865, y: -60.94065}
   m_SizeDelta: {x: 212.7536, y: 115.6891}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283456007
@@ -152857,8 +152858,12 @@ MonoBehaviour:
   acercarAlCelebrar: 0.8
   fraseLogro: "\xA1Volvimos al palacio, {nombre}! Ahora miras tu dolor con otros
     ojos."
+  vozPanel: "\xA1Has ganado la Lente! Tu dolor es real, aunque no siempre signifique
+    da\xF1o."
   fraseTuya: "\xA1La Lente ahora es tuya! Te muestra cu\xE1nta amenaza sientes al
     moverte."
+  fraseUso: "\xDAsala cuando un movimiento te d\xE9 miedo. Te ayuda a mirarlo con
+    calma."
   frasePrueba: Vamos a probarla. Piensa en un movimiento que te cueste mucho.
   preguntaAmenaza: "\xBFCu\xE1nta amenaza sientes hoy en ese movimiento?"
   respuestaBaja: "\xA1Qu\xE9 bien! Ya se siente m\xE1s seguro."

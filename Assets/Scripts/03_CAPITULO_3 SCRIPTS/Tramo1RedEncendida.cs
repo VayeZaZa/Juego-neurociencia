@@ -202,7 +202,6 @@ public class Tramo1RedEncendida : MonoBehaviour
         AplicarFondo();
         ColocarPersonajes();
         // "Excited" trae giro propio: sin esto el jugador se va girando con cada celebración
-        bool raizOriginal = animJugador != null && animJugador.applyRootMotion;
         if (animJugador != null) animJugador.applyRootMotion = false;
         if (camara != null && puntoCamara != null)
         {
@@ -264,7 +263,7 @@ public class Tramo1RedEncendida : MonoBehaviour
 
         // un respiro antes de cambiar de escena, para que no sea de golpe
         yield return new WaitForSeconds(esperaAntesDeCambiar);
-        if (animJugador != null) animJugador.applyRootMotion = raizOriginal;
+        // el giro propio del baile sigue apagado: si se enciende aquí, la muñeca se mueve mientras se va a negro
         Progreso.Marcar(ClaveCompletado);
         alTerminar?.Invoke();
     }
@@ -478,7 +477,8 @@ public class Tramo1RedEncendida : MonoBehaviour
         SonidosCap3.Premio();
         StartCoroutine(Rebote(avisoMapa.transform, 0.5f));
         yield return Fundir(avisoMapa, 0f, 1f, 0.5f);
-        yield return new WaitForSeconds(tiempoAviso);
+        yield return new WaitForSeconds(RitmoDialogo.Automatico ? Mathf.Min(tiempoAviso, 1.5f) : tiempoAviso);
+        yield return RitmoDialogo.PausaLetrero();
         yield return Fundir(avisoMapa, 1f, 0f, 0.6f);
     }
 
@@ -536,12 +536,13 @@ public class Tramo1RedEncendida : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
         bool conBoton = !sinContinuar;
         sinContinuar = false;
-        MostrarContinuar(conBoton);
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
+        MostrarContinuar(conBoton && !RitmoDialogo.Automatico);   // en automático sale al terminar, y solo si hace falta
+        bool conVoz = nombre == "GUÍA" && VozGuia.Decir(frase);
+        if (!conVoz) VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         if (textoNombre != null) textoNombre.text = nombre;
         // {o} = "a" si el avatar es mujer, "o" si es hombre (ej: "sentad{o}")
         string texto = PalabrasResaltadas.Aplicar(frase.Replace("{nombre}", Progreso.NombreJugador).Replace("{o}", Progreso.Avatar == 2 ? "a" : "o"));
@@ -549,7 +550,7 @@ public class Tramo1RedEncendida : MonoBehaviour
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -560,10 +561,16 @@ public class Tramo1RedEncendida : MonoBehaviour
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        // si la frase se dijo sin Continuar, aparece ahora
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
+        RitmoDialogo.Llamar(botonContinuar);
         while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;

@@ -276,6 +276,7 @@ public class Cap2Sala4Puente : MonoBehaviour
     /// El guía explica el concepto y cada dibujo aparece cuando se escribe (o se oye) su palabra.
     IEnumerator Explicar(Explicacion e)
     {
+        Nucleo.RitmoDialogo.PedirBoton(e.frase);   // concepto importante: la persona decide cuándo seguir
         if (e.grupo == null) { yield return D.Guia(e.frase); yield break; }
         foreach (var d in e.dibujos) if (d != null) d.alpha = 0f;
         StartCoroutine(DialogoCap2.Fundir(e.grupo, 0f, 1f, 0.5f));

@@ -184,6 +184,8 @@ public class Tramo4Compuerta : MonoBehaviour
     [TextArea] public string frasePerilla = "Esta perilla te acompañará en lo que viene.";
     [TextArea] public string fraseLogro = "¡Lo lograste, {nombre}! Aprendiste a bajarle el volumen a tu alarma.";
     [TextArea] public string fraseLogro2 = "Y por eso te has ganado algo muy especial...";
+    [Tooltip("El guía lee en voz alta lo que dice el panel del premio (sin cuadro de diálogo)")]
+    [TextArea] public string vozPanelDial = "¡Has ganado el Dial! Ahora sabes que la señal del dolor se puede subir o bajar.";
     [TextArea] public string fraseDialTuyo = "¡El Dial ahora es tuyo! Con él puedes bajarle el volumen a la alarma, sin apagarla.";
     [TextArea] public string fraseDialUso = "";
     [TextArea] public string fraseDialAyuda = "Respirar con calma y no pensar todo el tiempo en el dolor ayudan a bajar el volumen.";
@@ -380,6 +382,7 @@ public class Tramo4Compuerta : MonoBehaviour
         yield return new WaitForSeconds(0.8f);
         yield return HablaGuia(fraseRopa);
         yield return EsperarContinuar();
+        if (RitmoDialogo.Automatico) yield return new WaitForSeconds(1.5f);   // un momento para sentir la ropa
         yield return HablaGuia(fraseRopa2);
         yield return EsperarContinuar();
 
@@ -477,12 +480,14 @@ public class Tramo4Compuerta : MonoBehaviour
         {
             panelLogroDial.gameObject.SetActive(true);
             panelLogroDial.alpha = 0f;
+            VozGuia.Decir(vozPanelDial);
             yield return MostrarGrupo(panelLogroDial, true);
             if (botonRecibirDial != null)
             {
                 dialRecibido = false;
                 var latido = StartCoroutine(LatidoBoton(botonRecibirDial.transform));
                 while (!dialRecibido) yield return null;
+                VozGuia.Callar();
                 StopCoroutine(latido);
                 botonRecibirDial.transform.localScale = Vector3.one;
                 var img = botonRecibirDial.GetComponent<Image>();
@@ -526,7 +531,8 @@ public class Tramo4Compuerta : MonoBehaviour
     /// Cuando el jugador termina su baile, el guía deja de aplaudir (aunque ya esté la pantalla final).
     IEnumerator DejarDeAplaudir()
     {
-        yield return new WaitForSeconds(0.5f);
+        // el cambio al baile tarda un poco: primero se espera a que de verdad empiece
+        for (float x = 0f; x < 4f && animJugador != null && animJugador.isActiveAndEnabled && !animJugador.GetCurrentAnimatorStateInfo(0).IsName(animCelebrarJugador); x += Time.deltaTime) yield return null;
         while (animJugador != null && animJugador.isActiveAndEnabled && animJugador.GetCurrentAnimatorStateInfo(0).IsName(animCelebrarJugador)
                && animJugador.GetCurrentAnimatorStateInfo(0).normalizedTime < 0.97f) yield return null;
         Aplaudir(false);
@@ -1003,12 +1009,13 @@ public class Tramo4Compuerta : MonoBehaviour
         panelDialogo.SetActive(true);
         var grupoPanel = panelDialogo.GetComponent<CanvasGroup>();
         if (grupoPanel != null) grupoPanel.alpha = 1f;
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
         bool conBoton = !sinContinuar;
         sinContinuar = false;
-        MostrarContinuar(conBoton);
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
+        MostrarContinuar(conBoton && !RitmoDialogo.Automatico);   // en automático sale al terminar, y solo si hace falta
+        bool conVoz = nombre == "GUÍA" && VozGuia.Decir(frase);
+        if (!conVoz) VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         if (textoNombre != null)
         {
             textoNombre.text = nombre;
@@ -1021,7 +1028,7 @@ public class Tramo4Compuerta : MonoBehaviour
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -1040,10 +1047,16 @@ public class Tramo4Compuerta : MonoBehaviour
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        // si la frase se dijo sin Continuar, aparece ahora
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
+        RitmoDialogo.Llamar(botonContinuar);
         while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;

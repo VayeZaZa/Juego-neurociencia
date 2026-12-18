@@ -17,12 +17,17 @@ public class MusicManager : MonoBehaviour
     [Header("Mientras habla el guía")]
     [Tooltip("Qué parte del volumen queda mientras el guía habla (1 = no baja nada).")]
     [Range(0.2f, 1f)] public float volumenConVoz = 0.6f;
-    [Tooltip("Segundos que tarda en bajar o volver a subir.")]
+    [Tooltip("Segundos que tarda en bajar.")]
     public float suavizadoVoz = 0.4f;
+    [Tooltip("Segundos que sigue bajita después de que el guía termina (así no sube y baja entre frase y frase).")]
+    public float esperaTrasVoz = 2f;
+    [Tooltip("Segundos que tarda en volver a subir.")]
+    public float subidaTrasVoz = 2f;
 
     private float volumenOriginal;
     private float volumen;            // volumen de la canción (fades); el real se multiplica por la bajada de voz
     private float factorVoz = 1f;
+    private float ultimaVoz = -99f;
     private Coroutine transicionCoroutine;
 
     void Awake()
@@ -53,8 +58,11 @@ public class MusicManager : MonoBehaviour
 
     void Update()
     {
-        float objetivo = VozHablando ? volumenConVoz : 1f;
-        float paso = suavizadoVoz > 0f ? Time.unscaledDeltaTime / suavizadoVoz : 1f;
+        if (VozHablando) ultimaVoz = Time.unscaledTime;
+        bool bajita = Time.unscaledTime - ultimaVoz <= esperaTrasVoz;
+        float objetivo = bajita ? volumenConVoz : 1f;
+        float dura = bajita ? suavizadoVoz : subidaTrasVoz;
+        float paso = dura > 0f ? Time.unscaledDeltaTime / dura : 1f;
         factorVoz = Mathf.MoveTowards(factorVoz, objetivo, paso * (1f - volumenConVoz));
         audioSource.volume = volumen * factorVoz;
     }

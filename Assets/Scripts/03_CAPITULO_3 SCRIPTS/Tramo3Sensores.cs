@@ -159,6 +159,9 @@ public class Tramo3Sensores : MonoBehaviour
     [TextArea] public string frasePuertas = "Estas puertas son los sensores: uno nota la presión, otro el calor y otro ciertas sustancias.";
     [TextArea] public string fraseArrastrar = "¿Podrás identificar cuál puerta reconoce cada señal?";
     [TextArea] public string fraseError = "Ese sensor no reconoce eso. Prueba otra puerta.";
+    [TextArea] public string fraseComoSeLlaman = "¿Sabes cómo se llaman estos sensores? Mucha gente les dice receptores del dolor.";
+    [TextArea] public string fraseNociceptores = "¡Y ahí está el error! Su verdadero nombre es nociceptores.";
+    [TextArea] public string fraseAvisan = "Ellos avisan de un posible peligro... Pero ellos solos no crean el dolor.";
     [TextArea] public string fraseTodos = "Los tres sensores le avisan a esta neurona. Mira cómo se enciende.";
     [TextArea] public string fraseMedidor = "Esta columna se llena como un vaso. La línea amarilla es el umbral: si el vaso llega ahí, la neurona dispara.";
     [TextArea] public string fraseProbarSuave = "Presiona la piedrita, suavecito.";
@@ -211,6 +214,8 @@ public class Tramo3Sensores : MonoBehaviour
 
     // puzzle
     bool arrastrando, enPuzzle;
+    int elegida = -1;          // tarjeta tocada (sin arrastrar): falta tocar su puerta
+    Vector2 dondeToco;
     // brillo de las puertas durante el puzzle: laten suave y la que está bajo el dedo se enciende
     List<Material>[] matsPuerta;
     List<Color>[] emisionPuerta;
@@ -317,6 +322,7 @@ public class Tramo3Sensores : MonoBehaviour
         OcultarDialogo();
         if (puntoCamaraPuzzle != null) yield return MoverCamara(puntoCamaraPuzzle, duracionCamara * 0.8f);
         yield return Puzzle();
+        yield return NombrarSensores();
 
         // 2. Todo o nada
         yield return HablaGuia(fraseTodos);
@@ -477,6 +483,25 @@ public class Tramo3Sensores : MonoBehaviour
         MostrarBandeja(false);
     }
 
+    /// Con las tres puertas abiertas, el guía dice cómo se llaman los sensores y qué hacen (idea central del Excel).
+    IEnumerator NombrarSensores()
+    {
+        yield return HablaGuia(fraseComoSeLlaman);
+        yield return EsperarContinuar();
+        foreach (var p in puertas) if (p.icono != null) StartCoroutine(Rebote(p.icono, 0.5f, true));
+        yield return HablaGuia(fraseNociceptores);
+        yield return EsperarContinuar();
+        // los tres mandan su aviso a la neurona mientras el guía lo explica
+        foreach (var p in puertas) StartCoroutine(Pulsos(SalidaPulsos(p), p.color, 6));
+        yield return HablaGuia(fraseAvisan);
+        yield return EsperarContinuar();
+    }
+
+    Vector3 SalidaPulsos(Puerta p)
+    {
+        return p.marco != null ? new Vector3(p.marco.bounds.center.x, p.marco.bounds.min.y + 1.5f, p.marco.bounds.center.z) : transform.position;
+    }
+
     void ActualizarArrastre()
     {
         var puntero = Pointer.current;
@@ -492,7 +517,9 @@ public class Tramo3Sensores : MonoBehaviour
                 if (t == null || !t.gameObject.activeInHierarchy) continue;
                 if (RectTransformUtility.RectangleContainsScreenPoint(t, pos, camUI))
                 {
+                    Elegir(-1);
                     arrastrando = true;
+                    dondeToco = pos;
                     tarjetaAgarrada = i;
                     RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)t.parent, pos, camUI, out Vector2 local);
                     offsetAgarre = t.anchoredPosition - local;
@@ -500,6 +527,19 @@ public class Tramo3Sensores : MonoBehaviour
                     t.localScale = Vector3.one * 1.12f;
                     break;
                 }
+            }
+            // sin arrastrar: ya tocó una tarjeta y ahora toca la puerta
+            if (!arrastrando && elegida >= 0)
+            {
+                int tocada = PuertaEnPantalla(pos);
+                if (tocada >= 0 && !puertas[tocada].abierta)
+                {
+                    tarjetaAgarrada = elegida;
+                    Elegir(-1);
+                    puertaSoltada = tocada;
+                    resultadoSoltar = tocada == tarjetaAgarrada ? 1 : 2;
+                }
+                return;
             }
         }
 
@@ -514,10 +554,25 @@ public class Tramo3Sensores : MonoBehaviour
         {
             arrastrando = false;
             tarjeta.localScale = Vector3.one;
+            if (Vector2.Distance(pos, dondeToco) < Screen.height * 0.03f)   // solo la tocó: queda elegida y las puertas se iluminan
+            {
+                RegresarTarjeta(tarjetaAgarrada);
+                Elegir(tarjetaAgarrada);
+                tarjetaAgarrada = -1;
+                SonidosCap3.Click();
+                return;
+            }
             int puerta = PuertaEnPantalla(pos);
             puertaSoltada = puerta;
             resultadoSoltar = puerta < 0 || puertas[puerta].abierta ? 0 : (puerta == tarjetaAgarrada ? 1 : 2);
         }
+    }
+
+    void Elegir(int i)
+    {
+        if (elegida >= 0 && puertas[elegida].tarjeta != null) puertas[elegida].tarjeta.localScale = Vector3.one;
+        elegida = i;
+        if (i >= 0) puertas[i].tarjeta.localScale = Vector3.one * 1.16f;
     }
 
     /// <summary>Qué puerta está bajo el dedo (rectángulo en pantalla de la puerta, un poco más grande).</summary>
@@ -588,8 +643,7 @@ public class Tramo3Sensores : MonoBehaviour
         }
         if (p.hoja != null) StartCoroutine(MoverMundo(p.hoja, p.posHoja, p.posHoja + Vector3.down * bajadaHoja, 1.4f));
         yield return new WaitForSeconds(0.6f);
-        Vector3 desde = p.marco != null ? new Vector3(p.marco.bounds.center.x, p.marco.bounds.min.y + 1.5f, p.marco.bounds.center.z) : transform.position;
-        yield return Pulsos(desde, p.color, 6);
+        yield return Pulsos(SalidaPulsos(p), p.color, 6);
         StartCoroutine(BrilloNeurona(0.5f, 0.9f));
     }
 
@@ -1047,7 +1101,7 @@ public class Tramo3Sensores : MonoBehaviour
             if (p == null) continue;
             float meta = 0f;
             if (enPuzzle && !p.abierta)
-                meta = i == bajoDedo ? 1f : (arrastrando ? 0.35f : 0.12f + 0.12f * (0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f + i)));
+                meta = i == bajoDedo ? 1f : (elegida >= 0 ? 0.45f + 0.25f * Mathf.Sin(Time.time * 4f) : arrastrando ? 0.35f : 0.12f + 0.12f * (0.5f + 0.5f * Mathf.Sin(Time.time * 2.4f + i)));
             brilloPuerta[i] = Mathf.MoveTowards(brilloPuerta[i], meta, Time.deltaTime * 4f);
             for (int k = 0; k < matsPuerta[i].Count; k++)
                 matsPuerta[i][k].SetColor("_EmissionColor", emisionPuerta[i][k] + p.color * (0.9f * brilloPuerta[i]));
@@ -1173,12 +1227,13 @@ public class Tramo3Sensores : MonoBehaviour
     {
         if (panelDialogo == null || textoDialogo == null) yield break;
         panelDialogo.SetActive(true);
-        // Continuar se ve desde que empieza la frase: si se pulsa, el texto se completa y el guía se calla
         continuarPulsado = false;
         bool conBoton = !sinContinuar;
         sinContinuar = false;
-        MostrarContinuar(conBoton);
-        if (nombre == "GUÍA") VozGuia.Decir(frase); else VozGuia.Callar();
+        MostrarContinuar(conBoton && !RitmoDialogo.Automatico);   // en automático sale al terminar, y solo si hace falta
+        bool conVoz = nombre == "GUÍA" && VozGuia.Decir(frase);
+        if (!conVoz) VozGuia.Callar();
+        RitmoDialogo.Empezar(frase, conVoz, textoDialogo);
         if (textoNombre != null)
         {
             textoNombre.text = nombre;
@@ -1191,7 +1246,7 @@ public class Tramo3Sensores : MonoBehaviour
         textoDialogo.maxVisibleCharacters = 0;
         textoDialogo.ForceMeshUpdate();
         int total = textoDialogo.textInfo.characterCount;   // sin contar las etiquetas de color
-        for (int i = 1; i <= total && !continuarPulsado; i++)
+        for (int i = 1; i <= total && !continuarPulsado && !RitmoDialogo.Saltado; i++)
         {
             textoDialogo.maxVisibleCharacters = i;
             yield return new WaitForSeconds(velocidadEscritura);
@@ -1202,10 +1257,16 @@ public class Tramo3Sensores : MonoBehaviour
     IEnumerator EsperarContinuar()
     {
         if (botonContinuar == null) { yield return new WaitForSeconds(2.5f); yield break; }
-        // si la frase se dijo sin Continuar, aparece ahora
+        if (RitmoDialogo.Automatico)
+        {
+            yield return RitmoDialogo.Esperar();
+            if (!RitmoDialogo.ConBoton) { VozGuia.Callar(); yield break; }   // sigue solo, como una película
+        }
         if (!botonContinuar.gameObject.activeSelf) { continuarPulsado = false; MostrarContinuar(true); }
+        RitmoDialogo.Llamar(botonContinuar);
         while (!continuarPulsado) yield return null;
         VozGuia.Callar();
+        RitmoDialogo.Quieto(botonContinuar);
         var imagen = botonContinuar.GetComponent<Image>();
         Sprite original = imagen != null ? imagen.sprite : null;
         if (imagen != null && spriteCheck != null) imagen.sprite = spriteCheck;

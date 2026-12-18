@@ -576,7 +576,7 @@ public class Cap2Sala3Mesa : MonoBehaviour
         yield return DialogoCap2.Fundir(bannerFrase, 0f, 1f, 0.6f);
         bannerFrase.blocksRaycasts = false;
         yield return D.LeerBanner(fraseCierre);
-        yield return new WaitForSeconds(0.5f);
+        yield return RitmoDialogo.PausaLetrero();
         yield return DialogoCap2.Fundir(bannerFrase, 1f, 0f, 0.6f);
         bannerFrase.gameObject.SetActive(false);
     }

@@ -320,7 +320,7 @@ public class Cap2Sala1Tablero : MonoBehaviour
         // el guía la dice (sin cuadro de diálogo, para que la frase no salga dos veces):
         // el banner se queda el tiempo de leerla con calma
         yield return D.LeerBanner(fraseCierre);
-        yield return new WaitForSeconds(0.5f);
+        yield return RitmoDialogo.PausaLetrero();
         yield return DialogoCap2.Fundir(bannerFrase, 1f, 0f, 0.6f);
     }
 }
