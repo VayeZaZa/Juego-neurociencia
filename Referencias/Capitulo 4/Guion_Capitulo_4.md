@@ -133,32 +133,55 @@ GUÍA: ¡Ahí va otra vez! Ven, no la dejemos sola.
 
 
 4. EL PANEL DEL DIAL
-[Último piso. Hay un hueco en la pared con la forma del Dial.]
-GUÍA: Este es el panel de la casa. Pon tu Dial aquí.
-ALARMITA: ¿Me van a apagar?
-GUÍA: No. Te vamos a ayudar a calmarte.
+(Aprobado por Valeria el 17-dic-2026. En los diálogos se dice «la alarma»; «alarmita» es solo nuestro apodo de cariño.)
+[La siguen escaleras arriba hasta el último piso: un cuarto chiquito y calientito. En la pared hay un panel con un hueco en forma de Dial. La alarma está escondida detrás del panel, temblando y en rojo.]
+ALARMA: ¡No se acerquen! ¡Me van a apagar!
+GUÍA: ¡No, no! Nadie te va a apagar.
+GUÍA: Si te apagáramos, no podrías avisar cuando algo de verdad quema... como el humo, ¿te acuerdas?
+GUÍA: Solo queremos bajarte un poquito el volumen.
+ALARMA: ¿Un poquito... nada más?
+GUÍA: Nada más. [pausa] {nombre}, pon tu Dial en el panel.
+[El jugador arrastra el Dial al hueco. Encaja, brilla y aparece la palabra «Volumen». La aguja está en rojo.]
+GUÍA: Para calmar una alarma no hay un botón mágico.
+GUÍA: Son tres pasos: pensar con calma, respirar despacio y moverse un poquito. *(salen los tres dibujitos del guía)*
 
-[Tres rondas. En cada una: elige una idea tranquila, respira con el círculo y hace un movimiento pequeño.]
-   Ideas tranquilas: «Estoy a salvo.» / «Puedo ir poco a poco.» / «Mi alarma está sensible.»
-   Después de la ronda 1: Casi no cambió... y es normal. ¡Otra vez!
-   Después de la ronda 2: ¿Viste? Bajó un poquito.
-   Después de la ronda 3: ¡Mírala! Se calmó.
-[La alarmita pasa de rojo a verde menta y bosteza.]
-GUÍA: No fue magia, fue repetir. Tu sistema nervioso también puede aprender.
+[Tres rondas. En cada una:]
+   1. Elige una idea tranquila: «Estoy a salvo.» / «Puedo ir poco a poco.» / «Mi alarma está sensible.»
+   2. Respira siguiendo el círculo que crece y se encoge.
+   3. Un movimiento pequeño: el personaje sube y baja los hombros despacio, y el jugador lo acompaña arrastrando.
+[Ronda 1: la aguja casi no se mueve.]
+ALARMA: ¿Ya está? ¡No me siento nada distinta!
+GUÍA: Es normal. La primera vez casi no cambia nada. ¡Otra vez!
+[Ronda 2: la aguja baja un poquito y la alarma pasa a naranja.]
+GUÍA: ¿Viste? Bajó un poquito. ¡Vamos por la última!
+[Ronda 3: la aguja llega a la zona verde. La alarma se vuelve verde menta, deja de temblar y bosteza.]
+ALARMA: ¡Hmmm, ya me siento más tranquila!
+GUÍA: No fue magia, fue repetir. Así como tu alarma aprendió a ponerse sensible, también puede aprender a calmarse.
 
-LETRERO: Repetir con calma baja el volumen.
+[La alarma se sienta al lado del jugador.]
+GUÍA: Imagina que mañana viene tu familia de visita. ¿Qué haces hoy?
+   A) Me quedo quieto para agarrar fuerzas. («quieta», según el personaje)
+      GUÍA: Se entiende, quieres estar bien para ellos. Pero si no te mueves en todo el día, tu alarma no recibe noticias nuevas... y puede ponerse más sensible.
+   B) Hago algo de movimiento y dejo lo demás para mañana.
+      GUÍA: ¡Muy bien pensado! Así llegas con energía y tu cuerpo sigue practicando.
+GUÍA: Recuerda: moverte poco a poco también le enseña a tu cuerpo que está a salvo.
 
 
 CIERRE
-[Salen. La casa ya no tiembla, está derechita y sonríe con las ventanas iluminadas. Aparece la notita.]
+[Salen. La casa ya no tiembla: está derechita, con las ventanas iluminadas, y sonríe. Aparece la notita del principio.]
 GUÍA: Mira lo que dijiste al principio. ¿Y ahora, qué piensas que le pasaba?
    A) Su alarma estaba muy sensible.
-   B) Creo que estaba dañada.
-   Si elige A: ¡Eso es! Y una alarma sensible puede calmarse.
-   Si elige B: Es normal dudar. Pero mira: no le cambiamos ni una pared, y ya está tranquila.
-ALARMITA: ¡Gracias, {nombre}! Ahora solo aviso cuando importa.
+      GUÍA: ¡Eso es! Una alarma sensible puede calmarse... ¡justo como nosotros!
+   B) No estoy seguro. / No estoy segura. (según el personaje)
+      GUÍA: ¡Está bien dudar! Pero mírala: no le arreglamos nada, y ya está tranquila. No estaba rota... estaba asustada.
+ALARMA: ¡Gracias, {nombre}! Ahora solo voy a sonar cuando de verdad importe.
+ALARMA: Y... ¿puedo ir contigo?
+[El Dial sale flotando, brilla y evoluciona: crece, cambia de forma y le aparece una ventanita redonda. La alarma se mete adentro, saluda desde ahí y se acomoda. Debajo aparece «Cómo está hoy el volumen».]
+BANNER: ¡Tu Dial evolucionó! Ahora la alarma viaja contigo. [botón Recibir]
+GUÍA: Cuando mires tu Dial, ahí estará ella, contándote cómo está hoy el volumen.
+GUÍA: Hoy descubriste que una casa ruidosa no es una casa rota. ¡Gracias por calmarla conmigo, {nombre}!
+ALARMA: ¿Y ahora a dónde vamos?
+GUÍA: A donde {nombre} quiera llevarnos. ¡Esto apenas empieza!
+[Baile, también de la alarma desde su ventanita, y pantalla final. FIN]
 
-[Premio: el Dial completo, con su banner y el botón Recibir.]
-GUÍA: ¡Tu Dial está completo! Te muestra cómo está hoy el volumen.
-GUÍA: Qué lindo fue calmar esta casa contigo, {nombre}. ¡Nos vemos en el próximo capítulo!
-[Baile, también de la alarmita, y pantalla final.]
+(Idea para después, no del Excel: la alarma vive en el Dial como su carita. Su color muestra «cómo está hoy el volumen», nunca un número; en el 5B señala la curva de 30 días y se ve cada vez más tranquila con la práctica.)

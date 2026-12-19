@@ -33,6 +33,8 @@ public class AlarmitaCap4 : MonoBehaviour
     [System.NonSerialized] public Transform mirada;
     /// <summary>Abre la boquita en «¡oh!» sin dejar de estar contenta.</summary>
     [System.NonSerialized] public bool sorprendida;
+    /// <summary>Mientras habla: boquita redonda abierta, chiquita y quieta.</summary>
+    [System.NonSerialized] public bool hablando;
     /// <summary>Mareada: los ojitos le dan vueltas y se bambolea.</summary>
     [System.NonSerialized] public bool mareada;
     /// <summary>Cara de «¿en serio?»: ojos a medio abrir mirando de frente y la boca hecha una rayita.</summary>
@@ -234,10 +236,11 @@ public class AlarmitaCap4 : MonoBehaviour
         for (int i = 0; i < brazos.Length; i++)
         {
             float lado = i == 0 ? -1f : 1f;
-            // contenta: una manito saluda de vez en cuando
-            float saluda = Actual == Animo.Contenta && i == 0 ? Mathf.Clamp01(Mathf.Sin(t * 0.9f) * 3f - 1f) : 0f;
-            float agita = asustada ? Mathf.Sin(t * 9f + i * 1.3f) * (14f + 14f * salto) : Mathf.Sin(t * 1.9f + i) * 9f;
-            brazos[i].localRotation = Quaternion.Euler(Mathf.Sin(t * (asustada ? 7f : 1.6f) + i * 1.7f) * (asustada ? 16f : 9f), 0f, lado * (Mathf.Lerp(brazo, 135f + Mathf.Sin(t * 10f) * 22f, saluda) + agita));
+            // contenta: de vez en cuando levanta las dos manitos y las agita (hacia arriba y afuera, sin meterlas al cuerpo)
+            float saluda = Actual == Animo.Contenta ? Mathf.Clamp01(Mathf.Sin(t * 0.9f) * 3f - 1f) : 0f;
+            float agita = asustada ? Mathf.Sin(t * 9f + i * 1.3f) * (14f + 14f * salto) : Mathf.Sin(t * 1.9f + i) * 9f * (1f - saluda);
+            float vaiven = Mathf.Sin(t * (asustada ? 7f : 1.6f) + i * 1.7f) * (asustada ? 16f : 9f) * (1f - saluda);
+            brazos[i].localRotation = Quaternion.Euler(vaiven, 0f, lado * (Mathf.Lerp(brazo, 118f + Mathf.Sin(t * 9f) * 16f, saluda) + agita));
         }
         Ojos(t, asustada);
         Luces();
@@ -289,11 +292,14 @@ public class AlarmitaCap4 : MonoBehaviour
         else if (bocaAsustada != null && !asustada)
         {
             // una boca a la vez: la sonrisa se cambia por la redonda
-            bool oh = asombro > 0.02f;
+            bool oh = asombro > 0.02f || hablando;
             bocaAsustada.gameObject.SetActive(oh);
             if (sonrisa != null) sonrisa.SetActive(!oh);
-            bocaAsustada.localScale = bocaEscala * (Mathf.Lerp(0.45f, 1.05f, Mathf.SmoothStep(0f, 1f, asombro)) * (1f + 0.04f * Mathf.Sin(t * 5f)));
+            float tam = Mathf.Lerp(0.45f, 1.05f, Mathf.SmoothStep(0f, 1f, asombro));
+            if (hablando) tam = Mathf.Max(tam, 0.55f);
+            bocaAsustada.localScale = bocaEscala * (tam * (hablando ? 1f : 1f + 0.04f * Mathf.Sin(t * 5f)));
         }
+        else if (bocaAsustada != null && hablando) bocaAsustada.localScale = bocaEscala;
         else if (bocaAsustada != null) bocaAsustada.localScale = Vector3.Scale(bocaEscala, new Vector3(1f + 0.15f * sonando, 1f + Mathf.Sin(t * 5f) * 0.08f + 0.45f * Mathf.Abs(sonando), 1f));
     }
 

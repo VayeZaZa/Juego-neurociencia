@@ -72,6 +72,7 @@ public class Cap4Llegada : MonoBehaviour
     [Tooltip("Empieza directo en la Sala 3 (las cuatro habitaciones)")]
     public bool empezarEnSala3 = false;
     public Cap4Sala3Habitaciones sala3;
+    public Cap4Sala4Panel sala4;
 
     public const string ClavePrueba = "Cap4_Prueba";
 
@@ -87,6 +88,8 @@ public class Cap4Llegada : MonoBehaviour
 #if UNITY_EDITOR
         // menú «Prueba Cap 4» de arriba: 1–3 = salas; 11 y 12 = cambio de puerta en la Sala 3
         int prueba = UnityEditor.EditorPrefs.GetInt(ClavePrueba, 0);
+        if ((prueba == 4 || prueba == 5) && sala4 != null) { escenario.SetActive(false); sala4.Empezar(prueba == 5); yield break; }
+        if (prueba == 6 && sala4 != null) { escenario.SetActive(false); sala4.EmpezarEnRondas(); yield break; }
         if (prueba > 0) { empezarEnSala1 = prueba == 1; empezarEnSala2 = prueba == 2; empezarEnSala3 = prueba == 3 || prueba > 10; }
         if (empezarEnSala3 && sala3 != null) { escenario.SetActive(false); sala3.Empezar(); yield break; }
         if (empezarEnSala2 && sala2 != null) { escenario.SetActive(false); sala2.Empezar(); yield break; }

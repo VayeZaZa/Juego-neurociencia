@@ -24,6 +24,8 @@ public class Cap4Sala1Entrada : MonoBehaviour
     public Transform puntoCamaraReaccion;
     [Tooltip("Cerquita de la alarmita: se le ve la cara cuando el volumen se vuelve a subir solo")]
     public Transform puntoCamaraSubida;
+    [Tooltip("Plano puesto por Vale para «Algo le está subiendo el volumen…»")]
+    public Transform puntoCamaraBuscar;
     public float velocidadCaminata = 3.4f;
 
     [Header("Alarmita")]
@@ -230,6 +232,7 @@ public class Cap4Sala1Entrada : MonoBehaviour
         yield return D.OcultarDialogo();
         yield return Cap4Comun.MostrarLetrero(letrero, textoLetrero, fraseLetrero);
         Progreso.Marcar(ClaveCompletada);
+        if (puntoCamaraBuscar != null) StartCoroutine(D.MoverCamara(puntoCamaraBuscar, 2f));   // se va suave al plano mientras habla
         yield return D.Guia(fraseBuscar);
         yield return D.OcultarDialogo();
 

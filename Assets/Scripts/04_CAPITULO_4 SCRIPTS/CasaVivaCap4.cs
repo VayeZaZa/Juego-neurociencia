@@ -21,6 +21,8 @@ public class CasaVivaCap4 : MonoBehaviour
 
     public Transform[] ojos;
     public Transform[] pupilas;
+    /// <summary>Mientras otro maneja los párpados (por ejemplo, cuando cierra los ojitos para calmarse) no pestañea sola.</summary>
+    [System.NonSerialized] public bool sinPestanear;
     [Header("Párpados")]
     public Material materialParpado, materialPestana;
     [Tooltip("Radio del ojo y cuánto sobresale el párpado")]
@@ -143,7 +145,7 @@ public class CasaVivaCap4 : MonoBehaviour
             float fase = Mathf.Repeat(t / 1.8f - (i % 3) * 0.2f, 1f);
             ondas[i].localScale = ondaBase[i] * (temblor * Mathf.Sqrt(Mathf.Max(0f, Mathf.Sin(fase * Mathf.PI))) + 0.0001f);
         }
-        if (t > proximoParpadeo)
+        if (t > proximoParpadeo && !sinPestanear)
         {
             proximoParpadeo = t + duracionPestaneo * 2f + Random.Range(cadaCuanto.x, cadaCuanto.y);
             StartCoroutine(Pestanear(Random.value < 0.3f ? 2 : 1));

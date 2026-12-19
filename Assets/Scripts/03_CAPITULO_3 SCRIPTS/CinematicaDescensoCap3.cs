@@ -448,6 +448,19 @@ public class CinematicaDescensoCap3 : MonoBehaviour
         fuenteUnaVez.Play();
     }
 
+    /// <summary>Igual que MusicaUnaVez, pero entra suavecito (sube el volumen poco a poco), sin llegar de golpe.</summary>
+    public static IEnumerator MusicaUnaVezSuave(AudioClip clip, float volumen, float segundos)
+    {
+        if (clip == null) yield break;
+        MusicaUnaVez(clip, 0f);
+        for (float x = 0f; x < segundos && fuenteUnaVez != null; x += Time.deltaTime)
+        {
+            fuenteUnaVez.volume = volumen * Mathf.SmoothStep(0f, 1f, x / segundos);   // arranca suave y llega pareja a su volumen
+            yield return null;
+        }
+        if (fuenteUnaVez != null) fuenteUnaVez.volume = volumen;
+    }
+
     /// <summary>Efecto de sonido 2D (se oye igual en cualquier parte de la pantalla).</summary>
     public static void Sonido(AudioClip clip, float volumen = 1f)
     {

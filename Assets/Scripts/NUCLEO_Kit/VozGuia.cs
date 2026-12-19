@@ -144,6 +144,7 @@ namespace Nucleo
             }
         }
 
-        static string Normalizar(string s) => s.Replace("\r", "").Trim();
+        // un salto de línea en el texto de Unity cuenta como un espacio (así el índice queda en una sola línea)
+        static string Normalizar(string s) => System.Text.RegularExpressions.Regex.Replace(s.Replace("\r", ""), @"\s*\n\s*", " ").Trim();
     }
 }

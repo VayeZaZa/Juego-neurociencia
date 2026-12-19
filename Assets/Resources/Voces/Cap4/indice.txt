@@ -1,0 +1,104 @@
+¡Wow, {nombre}! Mira esa casa... ¡está temblando!	l_saludo	l_saludo	0.04,1.17,1.21,1.71,2.16,2.33,2.77	0.04,1.17,1.21,1.71,2.16,2.33,2.77
+¿Te acuerdas del vidrio en el pie? Aquí no hay ninguno, y aun así la alarma sigue sonando.	l_vidrio	l_vidrio	0.04,0.14,0.44,0.68,0.94,1.08,1.2,1.88,2.06,2.2,2.28,2.72,3.06,3.16,3.44,3.62,3.92,4.2	0.04,0.14,0.44,0.68,0.94,1.08,1.2,1.88,2.06,2.2,2.28,2.72,3.06,3.16,3.44,3.62,3.92,4.2
+Entremos a ver qué le pasa.	l_entremos	l_entremos	0.03,0.4,0.6,0.72,0.9,1.04	0.03,0.4,0.6,0.72,0.9,1.04
+Tranquila... era solo una hoja.	s1_hoja	s1_hoja	0.04,1.01,1.16,1.4,1.72	0.04,1.01,1.16,1.4,1.72
+¿Qué crees que le pasa a esta casa?	s1_pregunta	s1_pregunta	0.04,0.14,0.48,0.58,0.74,0.92,1.14,1.3	0.04,0.14,0.48,0.58,0.74,0.92,1.14,1.3
+Buena observación. Parece que tiene el volumen muy alto.	s1_respuestaA	s1_respuestaA	0.03,0.28,1.42,1.66,1.86,2.04,2.18,2.5,2.76	0.03,0.28,1.42,1.66,1.86,2.04,2.18,2.5,2.76
+No vayamos tan rápido. Una alarma muy sensible puede sonar fuerte sin que haya un gran daño.	s1_respuestaB	s1_respuestaB	0.04,0.2,0.53,0.75,1.58,1.93,2.3,2.48,2.96,3.33,3.68,4.09,4.58,4.81,5.01,5.23,5.43	0.04,0.2,0.53,0.75,1.58,1.93,2.3,2.48,2.96,3.33,3.68,4.09,4.58,4.81,5.01,5.23,5.43
+Dejemos tu respuesta en esta notita. Al final la miramos.	s1_notita	s1_notita	0.03,0.38,0.56,0.98,1.16,1.34,2.26,2.38,2.94,3	0.03,0.38,0.56,0.98,1.16,1.34,2.26,2.38,2.94,3
+Usa tu Dial. Gira la perilla y mira qué la despierta.	s1_dial	s1_dial	0.04,0.34,0.5,1.18,1.4,1.54,1.9,2.22,2.38,2.54,2.66	0.04,0.34,0.5,1.18,1.4,1.54,1.9,2.22,2.38,2.54,2.66
+¡Uy! Hasta una hoja la asusta.	s1_alto	s1_alto	0.03,0.88,1.08,1.34,1.69,1.87	0.03,0.88,1.08,1.34,1.69,1.87
+Mmm... así tampoco. No avisó del humo. Prueba dejarla en medio.	s1_apagado	s1_apagado	0.04,0.6,1,2.04,2.27,2.63,2.92,3.51,3.8,4.23,4.35	0.04,0.6,1,2.04,2.27,2.63,2.92,3.51,3.8,4.23,4.35
+¡Eso! La hoja y el gatito no eran peligro, por eso no sonó.	s1_medio	s1_medio	0.04,0.86,1,1.3,1.42,1.52,1.84,2.02,2.14,2.98,3.12,3.28,3.44	0.04,0.86,1,1.3,1.42,1.52,1.84,2.02,2.14,2.98,3.12,3.28,3.44
+El humo sí importa. ¡Ahora avisa cuando debe!	s1_medio2	s1_medio2	0.04,0.2,0.44,0.62,1.62,1.82,2.06,2.24	0.04,0.2,0.44,0.62,1.62,1.82,2.06,2.24
+Con el volumen muy alto, cualquier roce suena.	s1_letrero	s1_letrero	0.04,0.18,0.28,0.6,0.82,1.59,1.84,2.26	0.04,0.18,0.28,0.6,0.82,1.59,1.84,2.26
+Algo le está subiendo el volumen. ¡Vamos a buscarlo!	s1_buscar	s1_buscar	0.04,0.28,0.4,0.58,0.96,1.1,2.01,2.24,2.4	0.04,0.28,0.4,0.58,0.96,1.1,2.01,2.24,2.4
+¡Se va! ¡Sigámosla!	s1_seVa	s1_seVa	0.04,0.22,0.68	0.04,0.22,0.68
+La pelota apenas la tocó... ¿Por qué se asustó tanto?	s2_roce	s2_roce	0.04,0.2,0.58,1.08,1.34,2.26,2.4,2.52,2.66,3.02	0.04,0.2,0.58,1.08,1.34,2.26,2.4,2.52,2.66,3.02
+Sabes... al cuerpo también le pasa: a veces está tan sensible que algo suave duele mucho.	s2_sensible	s2_sensible	0.04,0.72,0.82,1.06,1.36,1.54,2.21,2.3,2.5,2.82,3.04,3.46,3.7,3.84,4.16,4.44	0.04,0.72,0.82,1.06,1.36,1.54,2.21,2.3,2.5,2.82,3.04,3.46,3.7,3.84,4.16,4.44
+Mira estas dos radiografías de espalda. A una persona le duele mucho... y a la otra, nada.	s2_dos	s2_dos	0.04,0.26,0.5,0.74,1.4,1.58,2.38,2.62,2.7,3.06,3.22,3.42,3.7,4.22,4.3,4.38,4.6	0.04,0.26,0.5,0.74,1.4,1.58,2.38,2.62,2.7,3.06,3.22,3.42,3.7,4.22,4.3,4.38,4.6
+¿Podrás adivinar a cuál de las dos le duele la espalda?	s2_quien	s2_quien	0.04,0.32,0.78,0.96,1.2,1.38,1.54,1.72,1.94,2.2,2.32	0.04,0.32,0.78,0.96,1.2,1.38,1.54,1.72,1.94,2.2,2.32
+Mmm... ¡no! Esa no es. Prueba con la otra.	s2_intento1	s2_intento1	0.04,1.23,1.27,1.65,2.19,2.23,2.45,2.6,2.76	0.04,1.23,1.27,1.65,2.19,2.23,2.45,2.6,2.76
+¡Tampoco! Esa es la trampa: con solo mirarlas, nadie puede saberlo.	s2_intento2	s2_intento2	0.04,1.1,1.36,1.44,1.58,2.32,2.44,2.64,3.49,3.74,3.98	0.04,1.1,1.36,1.44,1.58,2.32,2.44,2.64,3.49,3.74,3.98
+La radiografía muestra los huesos, pero el dolor no se ve ahí.	s2_huesos	s2_huesos	0.04,0.12,0.76,1.14,1.34,2.17,2.3,2.42,2.66,2.92,3.06,3.18	0.04,0.12,0.76,1.14,1.34,2.17,2.3,2.42,2.66,2.92,3.06,3.18
+Esta persona tiene un desgaste... y no le duele nada.	s2_desgaste	s2_desgaste	0.04,0.3,0.78,1.12,1.3,2.19,2.26,2.4,2.52,2.76	0.04,0.3,0.78,1.12,1.3,2.19,2.26,2.4,2.52,2.76
+Y aquí todo se ve bien... pero a esta persona le duele mucho.	s2_limpia	s2_limpia	0.04,0.14,0.38,0.98,1.22,1.34,2.33,2.58,2.7,2.86,3.22,3.4,3.62	0.04,0.14,0.38,0.98,1.22,1.34,2.33,2.58,2.7,2.86,3.22,3.4,3.62
+Por eso mismo, un informe no es una sentencia. Y tampoco prueba que tu dolor no sea real.	s2_informe	s2_informe	0.04,0.18,0.36,1.36,1.5,1.96,2.12,2.26,2.42,3,3.62,3.9,4.32,4.52,4.66,4.92,5.18,5.42	0.04,0.18,0.36,1.36,1.5,1.96,2.12,2.26,2.42,3,3.62,3.9,4.32,4.52,4.66,4.92,5.18,5.42
+Imagina que hoy tenías cosas por hacer, pero amaneciste con más dolor. ¿Qué harías?	s2_pregunta	s2_pregunta	0.04,0.44,0.58,0.68,1,1.22,1.54,2.07,2.3,2.7,2.92,3.06,3.76,3.84	0.04,0.44,0.58,0.68,1,1.22,1.54,2.07,2.3,2.7,2.92,3.06,3.76,3.84
+¡Tiene sentido! Descansar hoy te alivia. Pero... ¿qué pasaría si haces lo mismo tres semanas seguidas?	s2_respuestaA	s2_respuestaA	0.04,0.22,1,1.56,1.66,1.82,2.51,3.23,3.3,3.7,3.92,4.22,4.4,4.64,4.96,5.28	0.04,0.22,1,1.56,1.66,1.82,2.51,3.23,3.3,3.7,3.92,4.22,4.4,4.64,4.96,5.28
+¡Claro! Puede que hoy lo sientas un poco más, pero sigues en movimiento, poco a poco.	s2_respuestaB	s2_respuestaB	0.03,0.95,1.1,1.26,1.36,1.48,1.78,1.94,2.08,2.68,2.82,3.08,3.2,3.9,4.04,4.18	0.03,0.95,1.1,1.26,1.36,1.48,1.78,1.94,2.08,2.68,2.82,3.08,3.2,3.9,4.04,4.18
+¡Con cada cosa que haces, la casa recibe información nueva!	s2_casa	s2_casa	0.04,0.16,0.38,0.66,0.86,1.61,1.74,1.94,2.38,2.7	0.04,0.16,0.38,0.66,0.86,1.61,1.74,1.94,2.38,2.7
+Mucha gente cree esto... ¡pero es un mito! Toca la tarjeta.	s2_mito	s2_mito	0.04,0.3,0.52,0.76,1.44,1.6,1.8,1.96,2.95,3.08,3.24	0.04,0.3,0.52,0.76,1.44,1.6,1.8,1.96,2.95,3.08,3.24
+¡Este mito se va al cajón!	s2_cajon	s2_cajon	0.03,0.26,0.58,0.72,0.82,0.94	0.03,0.26,0.58,0.72,0.82,0.94
+Tu dolor es real. No todo lo que duele se ve en un examen.	s2_letrero	s2_letrero	0.04,0.14,0.34,0.54,1.41,1.56,1.84,2.04,2.12,2.42,2.62,2.74,2.92,3.02	0.04,0.14,0.34,0.54,1.41,1.56,1.84,2.04,2.12,2.42,2.62,2.74,2.92,3.02
+¡Ay, se nos escapa otra vez! ¡Sigámosla!	s2_seVa	s2_seVa	0.04,0.08,0.46,0.56,0.96,1.14,1.64	0.04,0.08,0.46,0.56,0.96,1.14,1.64
+Hay cosas que mantienen a esta casa siempre alerta.	s3_alerta	s3_alerta	0.03,0.2,0.46,0.7,1.16,1.32,1.5,1.8,2.12	0.03,0.2,0.46,0.7,1.16,1.32,1.5,1.8,2.12
+¡Vamos a investigar las cuatro habitaciones!	s3_investigar	s3_investigar	0.04,0.28,0.46,0.92,1.08,1.3	0.04,0.28,0.46,0.92,1.08,1.3
+¿A ti también te pasa?	s3_pregunta	s3_pregunta	0.03,0.14,0.26,0.5,0.7	0.03,0.14,0.26,0.5,0.7
+Miremos la primera puerta. ¿Eso es... lluvia?	s3c1_frasePuerta	s3c1_frasePuerta	0.04,0.43,0.56,0.8,1.69,1.83,2.37	0.04,0.43,0.56,0.8,1.69,1.83,2.37
+Intentar tanto y no mejorar cansa a cualquiera.	s3c1_fraseGuia	s3c1_fraseGuia	0.03,0.36,0.84,1.38,1.48,1.78,2.32,2.64	0.03,0.36,0.84,1.38,1.48,1.78,2.32,2.64
+Con razón cansa tanto probar. Aquí vamos sin afán.	s3c1_respuestaSi	s3c1_respuestaSi	0.04,0.18,0.46,0.92,1.12,2.13,2.32,2.58,2.8	0.04,0.18,0.46,0.92,1.12,2.13,2.32,2.58,2.8
+¡Qué bueno! Un aguacero menos en tu casa.	s3c1_respuestaNo	s3c1_respuestaNo	0.03,0.26,0.95,1.08,1.46,1.66,1.9,2.02	0.03,0.26,0.95,1.08,1.46,1.66,1.9,2.02
+Vamos con la segunda. ¡Cuántas voces!	s3c2_frasePuerta	s3c2_frasePuerta	0.04,0.3,0.5,0.62,1.49,1.82	0.04,0.3,0.5,0.62,1.49,1.82
+Con tantas versiones, cualquiera se enreda.	s3c2_fraseGuia	s3c2_fraseGuia	0.04,0.24,0.58,1.41,1.84,2.02	0.04,0.24,0.58,1.41,1.84,2.02
+A veces uno oye tantas cosas sobre su dolor, que ya no sabe a cuál creerle.	s3c2_fraseGuia2	s3c2_fraseGuia2	0.04,0.16,0.4,0.96,1.4,1.8,2.16,2.64,2.86,3.57,3.64,3.78,3.9,4.16,4.34,4.42	0.04,0.16,0.4,0.96,1.4,1.8,2.16,2.64,2.86,3.57,3.64,3.78,3.9,4.16,4.34,4.42
+Entonces vamos por partes, una idea a la vez.	s3c2_respuestaSi	s3c2_respuestaSi	0.04,0.46,0.76,1.04,2,2.16,2.42,2.58,2.62	0.04,0.46,0.76,1.04,2,2.16,2.42,2.58,2.62
+¡Eso! Tener las cosas claras ayuda mucho.	s3c2_respuestaNo	s3c2_respuestaNo	0.17,1,1.16,1.38,1.66,2.16,2.38	0.17,1,1.16,1.38,1.66,2.16,2.38
+La tercera va a toda carrera. ¿Oyes los relojes?	s3c3_frasePuerta	s3c3_frasePuerta	0.04,0.18,0.62,0.8,0.86,1.16,2.07,2.38,2.52	0.04,0.18,0.62,0.8,0.86,1.16,2.07,2.38,2.52
+Con tanto por hacer, uno se olvida hasta de descansar.	s3c3_fraseGuia	s3c3_fraseGuia	0.04,0.24,0.54,0.78,1.59,1.8,1.98,2.36,2.7,2.86	0.04,0.24,0.54,0.78,1.59,1.8,1.98,2.36,2.7,2.86
+Uf, es mucho para una sola persona.	s3c3_respuestaSi	s3c3_respuestaSi	0.04,0.08,0.43,0.96,1.23,1.45,1.71	0.04,0.08,0.43,0.96,1.23,1.45,1.71
+¡Qué bien! Cuida mucho esos ratos de calma.	s3c3_respuestaNo	s3c3_respuestaNo	0.03,0.14,1.17,1.4,1.66,1.88,2.32,2.44	0.03,0.14,1.17,1.4,1.66,1.88,2.32,2.44
+Solo queda una... Esta la abrimos despacito.	s3c4_frasePuerta	s3c4_frasePuerta	0.04,0.34,0.58,1.21,1.48,1.94,2.34	0.04,0.34,0.58,1.21,1.48,1.94,2.34
+¿Ves? Con miedo, hasta lo de todos los días parece un monstruo.	s3c4_fraseGuia	s3c4_fraseGuia	0.04,0.73,0.88,1.4,1.58,1.72,1.84,1.96,2.2,2.4,2.74,2.98	0.04,0.73,0.88,1.4,1.58,1.72,1.84,1.96,2.2,2.4,2.74,2.98
+Con el dolor pasa igual: el miedo a moverse lo hace ver más grande.	s3c4_fraseGuia2	s3c4_fraseGuia2	0.04,0.22,0.38,0.66,1,1.98,2.1,2.38,2.56,2.94,3.42,3.6,3.84,4.06	0.04,0.22,0.38,0.66,1,1.98,2.1,2.38,2.56,2.94,3.42,3.6,3.84,4.06
+Es muy normal. Y cuando lo entendemos, el miedo se encoge, como estas sombras.	s3c4_respuestaSi	s3c4_respuestaSi	0.03,0.18,0.36,1.31,1.38,1.56,1.72,2.55,2.66,2.88,3.06,3.48,3.78,3.96	0.03,0.18,0.36,1.31,1.38,1.56,1.72,2.55,2.66,2.88,3.06,3.48,3.78,3.96
+¡Qué bien! Ojalá le contagies un poquito de esa calma.	s3c4_respuestaNo	s3c4_respuestaNo	0.04,0.22,1.38,1.74,1.86,2.3,2.46,2.7,2.94,3.06	0.04,0.22,1.38,1.74,1.86,2.3,2.46,2.7,2.94,3.06
+Cada cuarto le suma ruido a la casa: lo que no funcionó, la confusión, las presiones y el miedo.	s3_ruidos	s3_ruidos	0.04,0.2,0.48,0.7,0.94,1.22,1.34,1.38,2.14,2.24,2.38,2.5,3.24,3.36,4.3,4.38,5.08,5.22,5.32	0.04,0.2,0.48,0.7,0.94,1.22,1.34,1.38,2.14,2.24,2.38,2.5,3.24,3.36,4.3,4.38,5.08,5.22,5.32
+Son como leña para la alarma. ¡Pero nadie tiene la culpa!	s3_lena	s3_lena	0.04,0.2,0.44,0.78,1,1.14,1.72,1.84,2.08,2.34,2.46	0.04,0.2,0.44,0.78,1,1.14,1.72,1.84,2.08,2.34,2.46
+Y ahora que sabes cuáles son, ya puedes hacer algo con ellos.	s3_ahora	s3_ahora	0.04,0.16,0.34,0.5,0.74,1.16,2,2.12,2.34,2.64,2.88,3.08	0.04,0.16,0.34,0.5,0.74,1.16,2,2.12,2.34,2.64,2.88,3.08
+¡Qué casa tan tranquila! Igual es bueno conocer estos ruidos.	s3_tranquila	s3_tranquila	0.04,0.12,0.56,0.76,1.71,1.94,2.08,2.24,2.66,2.94	0.04,0.12,0.56,0.76,1.71,1.94,2.08,2.24,2.66,2.94
+No es tu culpa. Son ruidos, y se pueden ir bajando.	s3_letrero	s3_letrero	0.03,0.2,0.4,0.5,1.43,1.64,2.43,2.5,2.64,2.82,3.04	0.03,0.2,0.4,0.5,1.43,1.64,2.43,2.5,2.64,2.82,3.04
+¡Ahí va otra vez! Ven, no la dejemos sola.	s3_seVa	s3_seVa	0.04,0.22,0.32,0.48,1.12,1.91,2.14,2.24,2.52	0.04,0.22,0.32,0.48,1.12,1.91,2.14,2.24,2.52
+¡No, no! Nadie te va a apagar.	s4_nadie	s4_nadie	0.04,0.08,0.73,0.96,1.08,1.21,1.28	0.04,0.08,0.73,0.96,1.08,1.21,1.28
+Si te apagáramos, no podrías avisar cuando algo de verdad quema... como el humo, ¿te acuerdas?	s4_humo	s4_humo	0.04,0.16,0.28,1.1,1.26,1.68,2.06,2.26,2.6,2.74,3,3.56,3.72,3.84,4.31,4.36	0.04,0.16,0.28,1.1,1.26,1.68,2.06,2.26,2.6,2.74,3,3.56,3.72,3.84,4.31,4.36
+Solo queremos bajarte un poquito el volumen.	s4_unPoquito	s4_unPoquito	0.04,0.22,0.52,0.98,1.12,1.32,1.5	0.04,0.22,0.52,0.98,1.12,1.32,1.5
+Nada más.	s4_nadaMas	s4_nadaMas	0.04,0.34	0.04,0.34
+{nombre}, pon tu Dial en el panel.	s4_ponDial	s4_ponDial	0.03,0.07,0.5,0.56,0.71,0.86,0.98	0.03,0.07,0.5,0.56,0.71,0.86,0.98
+Para calmar una alarma no hay un botón mágico.	s4_botonMagico	s4_botonMagico	0.04,0.18,0.78,1.04,1.42,1.64,1.78,1.88,2.16	0.04,0.18,0.78,1.04,1.42,1.64,1.78,1.88,2.16
+Son tres pasos: pensar con calma, respirar despacio y moverse un poquito.	s4_tresCosas	s4_tresCosas	0.04,0.2,0.48,1.23,1.64,1.86,2.52,3.1,3.68,4.02,4.36,4.54	0.04,0.2,0.48,1.23,1.64,1.86,2.52,3.1,3.68,4.02,4.36,4.54
+Elige una idea tranquila.	s4_elige	s4_elige	0.04,0.32,0.5,0.74	0.04,0.32,0.5,0.74
+Ahora respira conmigo.	s4_respira	s4_respira	0.03,0.26,0.72	0.03,0.26,0.72
+Y un movimiento pequeño: sube los hombros... y bájalos.	s4_hombros	s4_hombros	0.03,0.18,0.3,0.56,1.69,1.98,2.14,2.89,3	0.03,0.18,0.3,0.56,1.69,1.98,2.14,2.89,3
+Es normal. La primera vez casi no cambia nada. ¡Otra vez!	s4_normal	s4_normal	0.04,0.2,1.15,1.26,1.56,1.82,2.02,2.22,2.58,3.15,3.32	0.04,0.2,1.15,1.26,1.56,1.82,2.02,2.22,2.58,3.15,3.32
+¿Viste? Bajó un poquito. ¡Vamos por la última!	s4_bajo	s4_bajo	0.04,0.7,0.88,1.04,1.94,2.16,2.42,2.56	0.04,0.7,0.88,1.04,1.94,2.16,2.42,2.56
+No fue magia, fue repetir. Así como tu alarma aprendió a ponerse sensible, también puede aprender a calmarse.	s4_repetir	s4_repetir	0.04,0.18,0.34,1.05,1.12,1.92,2.34,2.6,2.74,3.06,3.5,3.58,3.94,4.78,5.08,5.34,5.7,5.88	0.04,0.18,0.34,1.05,1.12,1.92,2.34,2.6,2.74,3.06,3.5,3.58,3.94,4.78,5.08,5.34,5.7,5.88
+Imagina que mañana viene tu familia de visita. ¿Qué haces hoy?	s4_pregunta	s4_pregunta	0.03,0.46,0.6,0.86,1.12,1.3,1.64,1.84,2.83,2.92,3.16	0.03,0.46,0.6,0.86,1.12,1.3,1.64,1.84,2.83,2.92,3.16
+Se entiende, quieres estar bien para ellos. Pero si no te mueves en todo el día, tu alarma no recibe noticias nuevas... y puede ponerse más sensible.	s4_respuestaA	s4_respuestaA	0.04,0.18,0.94,1.08,1.36,1.6,1.82,2.73,2.9,3,3.1,3.2,3.44,3.6,3.74,3.9,4.48,4.54,4.86,5.02,5.34,5.68,6.43,6.5,6.66,7.06,7.2	0.04,0.18,0.94,1.08,1.36,1.6,1.82,2.73,2.9,3,3.1,3.2,3.44,3.6,3.74,3.9,4.48,4.54,4.86,5.02,5.34,5.68,6.43,6.5,6.66,7.06,7.2
+¡Muy bien pensado! Así llegas con energía y tu cuerpo sigue practicando.	s4_respuestaB	s4_respuestaB	0.04,0.18,0.36,1.18,1.38,1.66,1.82,2.1,2.32,2.44,2.64,2.96	0.04,0.18,0.36,1.18,1.38,1.66,1.82,2.1,2.32,2.44,2.64,2.96
+Recuerda: moverte poco a poco también le enseña a tu cuerpo que está a salvo.	s4_recuerda	s4_recuerda	0.06,1.11,1.54,1.8,1.93,2.14,2.49,2.68,3.01,3.07,3.22,3.57,3.95,4.18,4.34	0.06,1.11,1.54,1.8,1.93,2.14,2.49,2.68,3.01,3.07,3.22,3.57,3.95,4.18,4.34
+Mira lo que dijiste al principio. ¿Y ahora, qué piensas que le pasaba?	s4_notita	s4_notita	0.03,0.22,0.4,0.52,0.98,1.14,2.18,2.28,2.86,2.92,3.32,3.46,3.58	0.03,0.22,0.4,0.52,0.98,1.14,2.18,2.28,2.86,2.92,3.32,3.46,3.58
+¡Eso es! Una alarma sensible puede calmarse... ¡justo como nosotros!	s4_respuestaNotitaA	s4_respuestaNotitaA	0.04,0.35,1.22,1.41,1.77,2.29,2.62,3.68,4,4.3	0.04,0.35,1.22,1.41,1.77,2.29,2.62,3.68,4,4.3
+¡Está bien dudar! Pero mírala: no le arreglamos nada, y ya está tranquila. No estaba rota... estaba asustada.	s4_respuestaNotitaB	s4_respuestaNotitaB	0.04,0.24,0.4,1.08,1.26,1.94,2.1,2.2,2.52,3.17,3.28,3.38,3.48,4.24,4.34,4.58,5.27,5.54	0.04,0.24,0.4,1.08,1.26,1.94,2.1,2.2,2.52,3.17,3.28,3.38,3.48,4.24,4.34,4.58,5.27,5.54
+¡Tu Dial evolucionó! Ahora la alarma viaja contigo.	s4_panel	s4_panel	0.04,0.16,0.4,1.55,1.82,2.22,2.66,2.97	0.04,0.16,0.4,1.55,1.82,2.22,2.66,2.97
+Cuando mires tu Dial, ahí estará ella, contándote cómo está hoy el volumen.	s4_ventanita	s4_ventanita	0.04,0.21,0.6,0.81,1.28,1.44,1.84,2.65,3.2,3.44,3.69,3.91,4.03	0.04,0.21,0.6,0.81,1.28,1.44,1.84,2.65,3.2,3.44,3.69,3.91,4.03
+Hoy descubriste que una casa ruidosa no es una casa rota. ¡Gracias por calmarla conmigo, {nombre}!	s4_descubriste	s4_descubriste	0.04,0.18,0.72,0.89,1.06,1.26,1.7,1.84,2.16,2.46,2.64,2.88,3.58,3.71,4.21,4.68	0.04,0.18,0.72,0.89,1.06,1.26,1.7,1.84,2.16,2.46,2.64,2.88,3.58,3.71,4.21,4.68
+A donde {nombre} quiera llevarnos. ¡Esto apenas empieza!	s4_apenas	s4_apenas	0.04,0.15,0.33,0.7,1.11,1.97,2.26,2.59	0.04,0.15,0.33,0.7,1.11,1.97,2.26,2.59
+¡Aaah! ¡Peligro, peligro!	a_peligro	a_peligro	0.04,1.12,1.9	0.04,1.12,1.9
+¡Ay! ¡Se volvió a subir! ¡Peligro! ¡Peligro!	a_seSubio	a_seSubio	0.04,0.59,0.8,1.2,1.32,2,2.8	0.04,0.59,0.8,1.2,1.32,2,2.8
+¡Ay! ¡Me golpeó!	a_golpe	a_golpe	0.03,0.66,0.74	0.03,0.66,0.74
+¡Ya probé de todo! Cremas, pastillas, tés... ¡y nada!	a_cuarto1	a_cuarto1	0.04,0.24,0.5,0.68,1.45,2.02,2.7,2.88,3.2	0.04,0.24,0.5,0.68,1.45,2.02,2.7,2.88,3.2
+¡Me encontraron!	a_escape1	a_escape1	0.04,0.22	0.04,0.22
+Uno me dice una cosa, otro me dice otra... ¡ya no entiendo nada!	a_cuarto2	a_cuarto2	0.04,0.24,0.42,0.66,0.84,1.55,1.78,1.98,2.22,3.06,3.2,3.36,3.68	0.04,0.24,0.42,0.66,0.84,1.55,1.78,1.98,2.22,3.06,3.2,3.36,3.68
+¡Aquí tampoco me quedo!	a_escape2	a_escape2	0.03,0.32,0.66,0.94	0.03,0.32,0.66,0.94
+¡No me busquen ahora, que estoy ocupadísima!	a_cuarto3	a_cuarto3	0.04,0.2,0.34,0.74,1.43,1.54,1.78	0.04,0.2,0.34,0.74,1.43,1.54,1.78
+¡A que no me ven!	a_escape3	a_escape3	0.03,0.18,0.28,0.42,0.56	0.03,0.18,0.28,0.42,0.56
+¡Shhh! ¡Hay monstruos! ¿Y si me muevo y me pasa algo?	a_cuarto4	a_cuarto4	0.04,0.72,0.98,2.33,2.42,2.5,2.66,3,3.12,3.2,3.42	0.04,0.72,0.98,2.33,2.42,2.5,2.66,3,3.12,3.2,3.42
+¡Ay, qué vergüenza! ¡Mejor me voy!	a_escape4	a_escape4	0.04,0.08,0.54,1.49,1.88,2.06	0.04,0.08,0.54,1.49,1.88,2.06
+¿Bajarme el volumen? ¡Ni loca!	a_niLoca	a_niLoca	0.04,0.46,0.62,1.65,1.84	0.04,0.46,0.62,1.65,1.84
+¡No se acerquen! ¡Me van a apagar!	a_noSeAcerquen	a_noSeAcerquen	0.04,0.24,0.42,1.34,1.52,1.7,1.84	0.04,0.24,0.42,1.34,1.52,1.7,1.84
+¿Un poquito... nada más?	a_nadaMas	a_nadaMas	0.03,0.22,0.96,1.12	0.03,0.22,0.96,1.12
+¿Ya está? ¡No me siento nada distinta!	a_yaEsta	a_yaEsta	0.04,0.18,0.99,1.14,1.28,1.5,1.84	0.04,0.18,0.99,1.14,1.28,1.5,1.84
+¡Hmmm, ya me siento más tranquila!	a_tranquila	a_tranquila	0.03,1.21,1.46,1.6,1.95,2.24	0.03,1.21,1.46,1.6,1.95,2.24
+¡Gracias, {nombre}! Ahora solo voy a sonar cuando de verdad importe.	a_gracias	a_gracias	0.04,1.08,1.12,1.59,1.91,2.1,2.16,2.39,2.69,2.78,3.11	0.04,1.08,1.12,1.59,1.91,2.1,2.16,2.39,2.69,2.78,3.11
+Y... ¿puedo ir contigo?	a_conmigo	a_conmigo	0.03,0.51,0.72,0.88	0.03,0.51,0.72,0.88
+¿Y ahora a dónde vamos?	a_adonde	a_adonde	0.04,0.15,0.59,0.65,0.94	0.04,0.15,0.59,0.65,0.94
